@@ -1,0 +1,107 @@
+@import "tailwindcss";
+
+:root {
+  color-scheme: light;
+  --iq-bg: #F6F8F7;
+  --iq-surface: #FFFFFF;
+  --iq-primary: #356859;
+  --iq-primary-hover: #285346;
+  --iq-accent: #E3EFE9;
+  --iq-text-primary: #182824;
+  --iq-text-secondary: #566760;
+  --iq-border: #DDE5E0;
+  --iq-critical: #B91C1C;
+  --iq-warning: #B45309;
+  --iq-success: #15803D;
+  --iq-info: #0369A1;
+  --iq-radius-sm: 8px;
+  --iq-radius-md: 10px;
+  --iq-radius-lg: 12px;
+}
+
+@theme {
+  --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-display: "Manrope", "Inter", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --color-primary: #356859;
+  --color-primary-hover: #285346;
+  --color-background: #F6F8F7;
+  --color-surface: #FFFFFF;
+  --color-text-primary: #182824;
+  --color-text-secondary: #566760;
+  --color-border: #DDE5E0;
+  --color-selected: #E3EFE9;
+  --color-success: #15803D;
+  --color-warning: #B45309;
+  --color-critical: #B91C1C;
+  --color-info: #0369A1;
+}
+
+@layer base {
+  body {
+    font-family: var(--font-sans);
+    background-color: var(--iq-bg);
+    color: var(--iq-text-primary);
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+    line-height: 1.5;
+  }
+
+  h1, h2, h3, .font-display {
+    font-family: var(--font-display);
+  }
+
+  code, pre, .font-mono {
+    font-family: var(--font-mono);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--iq-primary);
+    outline-offset: 2px;
+  }
+}
+
+@keyframes iq-fade-in {
+  from {
+    opacity: 0;
+    transform: translateY(3px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.iq-page-enter {
+  animation: iq-fade-in 180ms ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .iq-page-enter,
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #C4D1CA;
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #98ADA2;
+}
