@@ -1,6 +1,18 @@
+<div align="center">
+
 # IncidentIQ
 
+### Memory-Powered AI Incident Response Platform
+
 **Resolve faster. Remember everything.**
+
+*Evidence-driven investigation. Human-verified resolution. Continuous operational learning.*
+
+Built for **Hack With Hyderabad 4.0**
+
+[Overview](#project-overview) · [Features](#key-features) · [Architecture](#system-architecture) · [Setup](#local-setup-instructions) · [Demo](#demo-workflow)
+
+---
 
 ![React](https://img.shields.io/badge/React-19-61DAFB?style=for-the-badge&logo=react&logoColor=black)
 ![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?style=for-the-badge&logo=typescript&logoColor=white)
@@ -8,41 +20,71 @@
 ![FastAPI](https://img.shields.io/badge/FastAPI-009688?style=for-the-badge&logo=fastapi&logoColor=white)
 ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-4169E1?style=for-the-badge&logo=postgresql&logoColor=white)
 ![Docker](https://img.shields.io/badge/Docker-2496ED?style=for-the-badge&logo=docker&logoColor=white)
+
 ![Groq](https://img.shields.io/badge/Groq-AI_Inference-F55036?style=for-the-badge)
 ![Hindsight](https://img.shields.io/badge/Hindsight-Persistent_Memory-7C3AED?style=for-the-badge)
-![Vite](https://img.shields.io/badge/Vite-646CFF?style=for-the-badge&logo=vite&logoColor=white)
-![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-v4-06B6D4?style=for-the-badge&logo=tailwindcss&logoColor=white)
-![shadcn/ui](https://img.shields.io/badge/shadcn%2Fui-000000?style=for-the-badge&logo=shadcnui&logoColor=white)
-![SQLAlchemy](https://img.shields.io/badge/SQLAlchemy-D71F00?style=for-the-badge&logo=sqlalchemy&logoColor=white)
 ![JWT](https://img.shields.io/badge/JWT-Authentication-000000?style=for-the-badge&logo=jsonwebtokens&logoColor=white)
 ![Argon2](https://img.shields.io/badge/Argon2id-Security-2563EB?style=for-the-badge)
-![TanStack Query](https://img.shields.io/badge/TanStack_Query-FF4154?style=for-the-badge&logo=reactquery&logoColor=white)
-![Pytest](https://img.shields.io/badge/Pytest-0A9EDC?style=for-the-badge&logo=pytest&logoColor=white)
-![Vitest](https://img.shields.io/badge/Vitest-6E9F18?style=for-the-badge&logo=vitest&logoColor=white)
-![GitHub](https://img.shields.io/badge/GitHub-181717?style=for-the-badge&logo=github&logoColor=white)
 
-![Hackathon](https://img.shields.io/badge/Hack_With_Hyderabad-4.0-orange?style=flat-square)
-![Domain](https://img.shields.io/badge/Domain-AIOps_%7C_SRE-blue?style=flat-square)
-![Architecture](https://img.shields.io/badge/Architecture-Full_Stack-purple?style=flat-square)
-![Memory](https://img.shields.io/badge/Memory-Retain_%7C_Recall_%7C_Reflect-success?style=flat-square)
+![Vite](https://img.shields.io/badge/Vite-646CFF?style=flat-square&logo=vite&logoColor=white)
+![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-v4-06B6D4?style=flat-square&logo=tailwindcss&logoColor=white)
+![shadcn/ui](https://img.shields.io/badge/shadcn%2Fui-000000?style=flat-square&logo=shadcnui&logoColor=white)
+![SQLAlchemy](https://img.shields.io/badge/SQLAlchemy-D71F00?style=flat-square&logo=sqlalchemy&logoColor=white)
+![TanStack Query](https://img.shields.io/badge/TanStack_Query-FF4154?style=flat-square&logo=reactquery&logoColor=white)
+![Pytest](https://img.shields.io/badge/Pytest-0A9EDC?style=flat-square&logo=pytest&logoColor=white)
+![Vitest](https://img.shields.io/badge/Vitest-6E9F18?style=flat-square&logo=vitest&logoColor=white)
+![Playwright](https://img.shields.io/badge/Playwright-Testing-2EAD33?style=flat-square)
+
+**AI Engineering · AIOps · SRE · DevOps · Persistent Memory**
+
+</div>
+
+---
+
+## Project Overview
 
 IncidentIQ is a memory-powered AI incident response platform built for SRE, DevOps, and IT operations teams (developed for Hack With Hyderabad 4.0).
+
+It combines structured incident management, evidence-first AI investigation, persistent operational memory, human verification, and historical intelligence into a unified operational workspace.
+
+Unlike conventional AI assistants that investigate incidents using only current information, IncidentIQ retrieves relevant experiences from previously verified incidents and incorporates them into future investigations.
+
+> Every resolved incident becomes an opportunity to improve the next investigation.
+
+| Project Attribute | Description |
+|---|---|
+| Project | IncidentIQ |
+| Category | Artificial Intelligence / AIOps |
+| Target Users | SRE, DevOps and IT Operations Teams |
+| Architecture | Full-Stack AI Application |
+| AI Inference | Groq |
+| Persistent Memory | Hindsight Cloud |
+| Database | PostgreSQL |
+| Security | JWT, Argon2id and RBAC |
+| Demonstration | Synthetic Incidents with Live AI and Memory Integrations |
+| Event | Hack With Hyderabad 4.0 |
 
 ---
 
 ## Table of Contents
 
+- [Project Overview](#project-overview)
 - [Problem Statement](#problem-statement)
+- [Proposed Solution](#proposed-solution)
 - [Key Features](#key-features)
 - [Technology Stack](#technology-stack)
 - [System Architecture](#system-architecture)
 - [UML Diagrams](#uml-diagrams)
-- [Hindsight Memory Workflow](#hindsight-memory-workflow-retain--recall--reflect)
+- [Hindsight Memory Workflow](#hindsight-memory-workflow)
+- [Application Modules](#application-modules)
+- [Security and Access Control](#security-and-access-control)
 - [Local Setup Instructions](#local-setup-instructions)
 - [Environment Variables](#environment-variables)
 - [Demo Workflow](#demo-workflow)
 - [Verification Scripts](#verification-scripts)
 - [Known Limitations](#known-limitations)
+- [Future Scope](#future-scope)
+- [Project Repository](#project-repository)
 
 ---
 
@@ -52,59 +94,199 @@ Engineering and SRE teams repeatedly lose critical minutes during production inc
 
 IncidentIQ pairs evidence-first AI investigation with **persistent operational memory** and mandatory human verification, turning every confirmed resolution—including failed attempts to avoid—into actionable institutional memory for future incidents.
 
+### Existing Challenges
+
+- Repeated investigation of previously encountered incidents.
+- Fragmented operational knowledge across multiple platforms.
+- Loss of valuable engineering experience.
+- Repetition of unsuccessful remediation attempts.
+- AI recommendations without organization-specific historical context.
+- Difficulty identifying recurring infrastructure failure patterns.
+
+---
+
+## Proposed Solution
+
+IncidentIQ introduces a continuous operational learning lifecycle that connects incident investigation with persistent memory.
+
+```mermaid
+flowchart LR
+    A["Detect Incident"] --> B["Collect Evidence"]
+    B --> C["Recall Experience"]
+    C --> D["AI Investigation"]
+    D --> E["Human Verification"]
+    E --> F["Resolve Incident"]
+    F --> G["Retain Experience"]
+    G --> H["Reflect and Learn"]
+    G -.->|"Future Incidents"| C
+
+    classDef primary fill:#1d4ed8,stroke:#60a5fa,color:#ffffff
+    classDef memory fill:#6d28d9,stroke:#a78bfa,color:#ffffff
+    classDef verified fill:#047857,stroke:#34d399,color:#ffffff
+
+    class A,B,D primary
+    class C,G,H memory
+    class E,F verified
+```
+
+### Traditional Approach vs IncidentIQ
+
+| Traditional Incident Response | IncidentIQ |
+|---|---|
+| Repeated manual investigation | Memory-assisted AI investigation |
+| Fragmented historical knowledge | Persistent operational memory |
+| Generic AI recommendations | Context-aware recommendations |
+| Failed attempts may be forgotten | Verified failed attempts are retained |
+| Individual incident analysis | Historical pattern synthesis |
+| Manual documentation | Structured postmortem workflow |
+| Knowledge scattered across tools | Unified operational workspace |
+
+IncidentIQ is designed to reduce repeated investigation effort while maintaining human control over critical operational decisions.
+
 ---
 
 ## Key Features
 
 - **Command Center (`/app/dashboard`)**: Actionable KPI cards, prioritized active incident queue, service health status, telemetry trend charts, and recent audit activity.
+
 - **Incident Management (`/app/incidents`)**: Filterable, sortable incident table and quick-view drawer, structured creation with safe log file attachment (`.log`, `.txt`, `.json`), editing, and Admin-only deletion confirmation.
+
 - **AI Investigator (`/app/investigate/:id`)**: 4-stage workflow (`Collect Evidence`, `Recall Experience`, `Generate Recommendations`, `Verify Resolution`) separating observed facts, historical memories, and unverified ranked Groq AI hypotheses with mandatory human sign-off.
+
 - **Operational Memory (`/app/memory`)**: Hindsight Cloud **Retain**, **Recall**, and **Reflect** workspace with searchable memory history, source incident cross-links, failed-attempt warnings, and on-demand Markdown intelligence synthesis.
+
 - **Memory Comparison (`/app/comparison`) & Demo Lab (`/demo`, `/app/simulator`)**: Runs two separate fresh incidents from identical synthetic telemetry—stateless (`memoryEnabled=false`) versus Hindsight-assisted (`memoryEnabled=true`)—preserving both outputs independently with observed API durations, recalled memories, and AI hypotheses vs. verified root cause separation.
+
 - **Operations & Governance**: Service Dependency Map (`/app/services`), Alerts (`/app/alerts`), Playbooks (`/app/playbooks`), editable Postmortems with Markdown export (`/app/reports`), chronological Analytics with CSV export (`/app/analytics`), Activity Log (`/app/activity`), honest Integration Health (`/app/integrations`), and Settings (`/app/settings`).
+
 - **Role-Based Access Control (RBAC)**: Argon2id password hashing + JWT bearer authentication supporting **Admin**, **Responder**, and **Viewer** roles enforced on both FastAPI endpoints and React UI controls.
 
 ---
 
 ## Technology Stack
 
-- **Frontend**: React 19, TypeScript (strict), Vite, Tailwind CSS v4, shadcn/ui (Radix UI), React Router, TanStack Query, Recharts, React Hook Form, Zod, Sonner, Lucide React, Vitest, Playwright.
-- **Backend**: FastAPI, SQLAlchemy 2, Alembic, PostgreSQL (`psycopg`), Pydantic v2, Argon2 (`argon2-cffi`), PyJWT, `groq`, `hindsight-client`, Uvicorn, Pytest.
+### Frontend
 
-### Technology Responsibilities
+| Technology | Purpose |
+|---|---|
+| React 19 | Component-based user interface |
+| TypeScript (strict) | Type-safe application development |
+| Vite | Development server and production bundling |
+| Tailwind CSS v4 | Responsive styling |
+| shadcn/ui (Radix UI) | Accessible UI components |
+| React Router | Application routing |
+| TanStack Query | Server-state management and caching |
+| Recharts | Operational data visualization |
+| React Hook Form | Form management |
+| Zod | Schema validation |
+| Sonner | Application notifications |
+| Lucide React | Interface icons |
+| Vitest | Frontend unit testing |
+| Playwright | End-to-end browser testing |
 
-| Layer | Technology | Responsibility |
-|---|---|---|
-| Presentation | React, TypeScript | Interactive application interface |
-| Styling | Tailwind CSS, shadcn/ui | Responsive UI components |
-| State Management | TanStack Query | API state and caching |
-| Visualization | Recharts | Operational analytics |
-| Backend | Python, FastAPI | REST APIs and business logic |
-| Database | PostgreSQL | Persistent application storage |
-| ORM | SQLAlchemy | Database operations |
-| Migrations | Alembic | Database schema management |
-| AI Inference | Groq | Incident investigation and recommendations |
-| Persistent Memory | Hindsight Cloud | Retain, Recall and Reflect |
-| Authentication | JWT | Authenticated API access |
-| Password Security | Argon2id | Secure password hashing |
-| Testing | Pytest, Vitest, Playwright | Application verification |
-| Infrastructure | Docker | Containerized database environment |
-| Version Control | Git, GitHub | Source code management |
+### Backend
+
+| Technology | Purpose |
+|---|---|
+| Python | Backend programming language |
+| FastAPI | REST API development |
+| SQLAlchemy 2 | Database ORM |
+| Alembic | Database schema migrations |
+| PostgreSQL | Persistent application storage |
+| psycopg | PostgreSQL database driver |
+| Pydantic v2 | Request and response validation |
+| Argon2-cffi | Password hashing |
+| PyJWT | JWT authentication |
+| Groq SDK | AI inference integration |
+| hindsight-client | Persistent memory integration |
+| Uvicorn | ASGI application server |
+| Pytest | Backend testing |
+
+### Infrastructure and Development
+
+| Technology | Purpose |
+|---|---|
+| Docker | Containerized database environment |
+| Git | Version control |
+| GitHub | Source code repository |
+| npm | Frontend dependency management |
+| pip | Python dependency management |
 
 ---
 
 ## System Architecture
 
+IncidentIQ follows a layered full-stack architecture that separates the presentation layer, application logic, persistent storage, AI inference, and operational memory.
+
 ```mermaid
-flowchart LR
-    User["Engineer / SRE Browser"] --> ReactApp["React + TypeScript + TanStack Query"]
-    ReactApp -->|"HTTPS + JWT Bearer"| FastAPI["FastAPI API + RBAC"]
-    FastAPI -->|"Argon2id + SQLAlchemy"| Postgres[("PostgreSQL (users, incidents, workspace_state)")]
-    FastAPI -->|"Structured Telemetry + Memories"| Groq["Groq Inference API"]
-    FastAPI -->|"Retain / Recall / Reflect"| Hindsight["Hindsight Cloud Memory Bank"]
+flowchart TB
+    User["SRE / DevOps Engineer"]
+
+    subgraph Presentation["Presentation Layer"]
+        ReactApp["React 19 + TypeScript"]
+        UI["shadcn/ui + Tailwind CSS"]
+        Query["TanStack Query"]
+        ReactApp --> UI
+        ReactApp --> Query
+    end
+
+    subgraph Application["Application Layer"]
+        FastAPI["FastAPI REST API"]
+        Auth["JWT + Argon2id + RBAC"]
+        Engine["Incident Investigation Engine"]
+        Workflow["Incident Resolution Workflow"]
+        FastAPI --> Auth
+        FastAPI --> Engine
+        FastAPI --> Workflow
+    end
+
+    subgraph Persistence["Persistence Layer"]
+        ORM["SQLAlchemy 2"]
+        Postgres[("PostgreSQL")]
+        ORM --> Postgres
+    end
+
+    subgraph Intelligence["AI and Memory Layer"]
+        Groq["Groq Inference API"]
+        Hindsight["Hindsight Cloud"]
+        Retain["Retain"]
+        Recall["Recall"]
+        Reflect["Reflect"]
+
+        Hindsight --> Retain
+        Hindsight --> Recall
+        Hindsight --> Reflect
+    end
+
+    User --> ReactApp
+    Query -->|"REST API + JWT Bearer"| FastAPI
+    FastAPI --> ORM
+    Engine -->|"Evidence + Historical Context"| Groq
+    Engine -->|"Historical Memory Retrieval"| Hindsight
+    Workflow -->|"Verified Experience"| Hindsight
+
+    classDef frontend fill:#1d4ed8,stroke:#60a5fa,color:#ffffff
+    classDef backend fill:#047857,stroke:#34d399,color:#ffffff
+    classDef database fill:#0369a1,stroke:#38bdf8,color:#ffffff
+    classDef memory fill:#6d28d9,stroke:#a78bfa,color:#ffffff
+    classDef ai fill:#c2410c,stroke:#fb923c,color:#ffffff
+
+    class ReactApp,UI,Query frontend
+    class FastAPI,Auth,Engine,Workflow backend
+    class ORM,Postgres database
+    class Hindsight,Retain,Recall,Reflect memory
+    class Groq ai
 ```
 
-The frontend communicates with FastAPI through REST APIs. FastAPI coordinates persistent application storage, AI inference, authentication, authorization, and operational memory.
+### Architecture Responsibilities
+
+- **Presentation Layer:** Provides the operational dashboard and interactive workflows.
+- **Application Layer:** Handles authentication, authorization, validation, incident management and orchestration.
+- **Persistence Layer:** Stores users, incidents and workspace state.
+- **AI Layer:** Generates evidence-based hypotheses and diagnostic recommendations.
+- **Memory Layer:** Retains verified experiences, retrieves relevant memories and synthesizes historical patterns.
+
+Local development uses HTTP. HTTPS should be configured for production deployment.
 
 ---
 
@@ -159,9 +341,17 @@ flowchart LR
     Viewer --> UC9
     Viewer --> UC14
 
-    UC4 -.->|"Includes"| UC7
+    UC4 -.->|"When memory is enabled"| UC7
     UC5 -.->|"Optional retention"| UC6
     UC6 -.->|"Supports future analysis"| UC8
+
+    classDef actor fill:#1e293b,stroke:#64748b,color:#ffffff
+    classDef operation fill:#1d4ed8,stroke:#60a5fa,color:#ffffff
+    classDef memory fill:#6d28d9,stroke:#a78bfa,color:#ffffff
+
+    class Admin,Responder,Viewer actor
+    class UC1,UC2,UC3,UC4,UC5,UC9,UC10,UC11,UC12,UC13,UC14,UC15 operation
+    class UC6,UC7,UC8 memory
 ```
 
 The platform separates administrative operations, incident response activities, and read-only access through role-based authorization.
@@ -188,7 +378,7 @@ sequenceDiagram
     API-->>UI: Incident ID
 
     Engineer->>UI: Start investigation
-    UI->>API: POST /incidents/id/investigate
+    UI->>API: POST /api/v1/incidents/id/investigate
     API->>DB: Retrieve incident evidence
     DB-->>API: Logs, metrics and description
 
@@ -216,7 +406,7 @@ sequenceDiagram
         API->>DB: Update memory retention status
     end
 
-    API-->>UI: Resolution and postmortem
+    API-->>UI: Resolution and optional postmortem
     UI-->>Engineer: Display resolved incident
 ```
 
@@ -395,13 +585,23 @@ flowchart TD
     Retain --> Complete
 
     Complete --> Report["Generate Postmortem if Requested"]
-    Report --> End(["Incident Completed"])
+    Report --> Finish(["Incident Completed"])
 
     Bank --> Reflect["Hindsight Reflect"]
     Reflect --> Patterns["Identify Recurring Patterns"]
     Patterns --> Prevention["Generate Preventive Recommendations"]
 
     Bank -.->|"Future incidents"| Recall
+
+    classDef memory fill:#6d28d9,stroke:#a78bfa,color:#ffffff
+    classDef ai fill:#c2410c,stroke:#fb923c,color:#ffffff
+    classDef verified fill:#047857,stroke:#34d399,color:#ffffff
+    classDef decision fill:#1e293b,stroke:#94a3b8,color:#ffffff
+
+    class Recall,Retain,Bank,Reflect memory
+    class AI,Hypotheses,Diagnostics ai
+    class Resolve,Complete,Finish verified
+    class MemoryCheck,Verified,Retention decision
 ```
 
 The memory workflow creates a continuous learning cycle without automatically treating AI-generated hypotheses as verified facts.
@@ -481,6 +681,14 @@ flowchart TD
     Compare --> Evidence["Historical Memory Influence"]
     Compare --> Results["Hypotheses and Recommendations"]
     Compare --> Review["Human Evaluation"]
+
+    classDef baseline fill:#334155,stroke:#94a3b8,color:#ffffff
+    classDef assisted fill:#6d28d9,stroke:#a78bfa,color:#ffffff
+    classDef comparison fill:#1d4ed8,stroke:#60a5fa,color:#ffffff
+
+    class Baseline,OffConfig,OffAI,OffResult baseline
+    class Assisted,OnConfig,Recall,OnAI,OnResult assisted
+    class Compare,Metrics,Evidence,Results,Review comparison
 ```
 
 Both investigations use separate incident records and preserve their respective outputs. Performance differences are based on observed API responses rather than fabricated improvement percentages.
@@ -493,12 +701,12 @@ Both investigations use separate incident records and preserve their respective 
 flowchart TB
     subgraph Client["Client Environment"]
         Browser["Web Browser"]
-        Frontend["React + Vite"]
+        Frontend["React + Vite :5173"]
         Browser --> Frontend
     end
 
     subgraph Backend["Application Environment"]
-        API["FastAPI / Uvicorn"]
+        API["FastAPI / Uvicorn :8000"]
         Auth["JWT + Argon2id"]
         Logic["Incident Response Logic"]
         ORM["SQLAlchemy"]
@@ -522,19 +730,29 @@ flowchart TB
     ORM --> Database
     Logic -->|"AI Inference"| Groq
     Logic -->|"Retain / Recall / Reflect"| Hindsight
+
+    classDef frontend fill:#1d4ed8,stroke:#60a5fa,color:#ffffff
+    classDef backend fill:#047857,stroke:#34d399,color:#ffffff
+    classDef database fill:#0369a1,stroke:#38bdf8,color:#ffffff
+    classDef cloud fill:#6d28d9,stroke:#a78bfa,color:#ffffff
+
+    class Browser,Frontend frontend
+    class API,Auth,Logic,ORM backend
+    class Database,Storage database
+    class Groq,Hindsight cloud
 ```
 
 This diagram represents the local application architecture with external cloud AI and memory integrations.
 
 ---
 
-## Hindsight Memory Workflow (Retain · Recall · Reflect)
+## Hindsight Memory Workflow
 
-1. **Retain (`POST /api/v1/incidents/{id}/resolve` & `/retain`)**: Only after an engineer confirms the root cause, recovery notes, and successful actions does IncidentIQ persist a structured verified record (including failed attempts) into Hindsight Cloud via `retain_verified_incident`. Unverified AI hypotheses are never retained.
-2. **Recall (`POST /api/v1/incidents/{id}/investigate` with `memoryEnabled=true`)**: Queries Hindsight Cloud for verified historical experiences (excluding the current incident ID), filters on verified metadata, and supplies them alongside current logs/metrics to Groq while tracking `relatedMemoryIds`, `usedMemoryIds`, and `memoryInfluence`.
-3. **Reflect (`POST /api/v1/memories/reflect`)**: Synthesizes recurring incident patterns, effective fixes, failed attempts to avoid, and preventive recommendations across verified historical memory as Markdown rendered safely in the Operational Memory **Lessons Learned** tab.
+### Retain · Recall · Reflect
 
-### Continuous Operational Learning
+Hindsight Cloud provides the persistent operational memory layer of IncidentIQ.
+
+Rather than treating each incident as an isolated event, IncidentIQ connects verified historical experiences with future investigations.
 
 ```mermaid
 flowchart LR
@@ -546,7 +764,65 @@ flowchart LR
     F --> A
     E --> G["Reflect"]
     G --> H["Preventive Recommendations"]
+
+    classDef memory fill:#6d28d9,stroke:#a78bfa,color:#ffffff
+    classDef process fill:#1d4ed8,stroke:#60a5fa,color:#ffffff
+    classDef verified fill:#047857,stroke:#34d399,color:#ffffff
+
+    class D,E,F,G memory
+    class A,H process
+    class B,C verified
 ```
+
+### 1. Retain
+
+**Endpoints:**
+
+- `POST /api/v1/incidents/{id}/resolve`
+- `POST /api/v1/incidents/{id}/retain`
+
+Only after an engineer confirms the root cause, recovery notes, and successful actions does IncidentIQ persist a structured verified record (including failed attempts) into Hindsight Cloud via `retain_verified_incident`.
+
+Unverified AI hypotheses are never retained.
+
+Retained operational experiences include:
+
+- Source incident identifier.
+- Affected service.
+- Incident severity.
+- Observed symptoms.
+- Confirmed root cause.
+- Successful remediation actions.
+- Previously failed attempts.
+- Verified recovery outcome.
+
+### 2. Recall
+
+**Endpoint:**
+
+`POST /api/v1/incidents/{id}/investigate`
+
+**Configuration:**
+
+`memoryEnabled=true`
+
+Queries Hindsight Cloud for verified historical experiences (excluding the current incident ID), filters on verified metadata, and supplies them alongside current logs/metrics to Groq while tracking:
+
+- `relatedMemoryIds`
+- `usedMemoryIds`
+- `memoryInfluence`
+
+This provides relevant historical context without treating previous resolutions as automatically applicable to the current incident.
+
+### 3. Reflect
+
+**Endpoint:**
+
+`POST /api/v1/memories/reflect`
+
+Synthesizes recurring incident patterns, effective fixes, failed attempts to avoid, and preventive recommendations across verified historical memory as Markdown rendered safely in the Operational Memory **Lessons Learned** tab.
+
+### Memory Capability Summary
 
 | Capability | Purpose | Outcome |
 |---|---|---|
@@ -554,15 +830,127 @@ flowchart LR
 | Recall | Retrieve relevant historical experiences | Context-aware AI investigation |
 | Reflect | Analyze multiple historical experiences | Patterns and preventive recommendations |
 
+### Illustrative Incident Memory
+
+| Field | Example |
+|---|---|
+| Incident | Payment Gateway Failure |
+| Observed Symptom | HTTP 502 / 504 errors |
+| Confirmed Root Cause | Upstream connection pool exhaustion |
+| Failed Attempt | Restarting the service |
+| Successful Action | Restoring healthy upstream connections |
+| Verified Outcome | Successful HTTP responses restored |
+| Environment | Synthetic demonstration |
+
+---
+
+## Application Modules
+
+| Module | Route | Responsibility |
+|---|---|---|
+| Command Center | `/app/dashboard` | Operational overview |
+| Incident Management | `/app/incidents` | Incident lifecycle management |
+| AI Investigator | `/app/investigate/:id` | Evidence-based investigation |
+| Operational Memory | `/app/memory` | Retain, Recall and Reflect |
+| Memory Comparison | `/app/comparison` | Baseline vs memory-assisted investigation |
+| Demo Portal | `/demo` | Guided demonstration |
+| Incident Simulator | `/app/simulator` | Synthetic failure scenarios |
+| Service Management | `/app/services` | Service health and dependencies |
+| Alert Management | `/app/alerts` | Operational alert tracking |
+| Playbooks | `/app/playbooks` | Incident response procedures |
+| Postmortems | `/app/reports` | Incident documentation |
+| Analytics | `/app/analytics` | Operational statistics |
+| Activity Log | `/app/activity` | Chronological activity tracking |
+| Integration Health | `/app/integrations` | External service connectivity |
+| Settings | `/app/settings` | Workspace configuration |
+| Login | `/login` | User authentication |
+| Registration | `/register` | Viewer account registration |
+
+---
+
+## Security and Access Control
+
+IncidentIQ uses JWT bearer authentication, Argon2id password hashing, and role-based access control.
+
+### User Roles
+
+| Role | Intended Access |
+|---|---|
+| Admin | Administrative operations, user management and incident response |
+| Responder | Incident investigation, verification and resolution |
+| Viewer | Read-only operational access |
+
+Public registration assigns the Viewer role by default.
+
+### Security Architecture
+
+```mermaid
+flowchart TD
+    Request["Incoming API Request"]
+    Request --> Token{"Valid JWT?"}
+
+    Token -->|No| Unauthorized["401 Unauthorized"]
+    Token -->|Yes| Role{"Required Role Granted?"}
+
+    Role -->|No| Forbidden["403 Forbidden"]
+    Role -->|Yes| Validate["Validate Request Payload"]
+
+    Validate --> Operation["Execute Authorized Operation"]
+    Operation --> Response["Return API Response"]
+
+    classDef allowed fill:#047857,stroke:#34d399,color:#ffffff
+    classDef denied fill:#b91c1c,stroke:#f87171,color:#ffffff
+    classDef decision fill:#1e293b,stroke:#94a3b8,color:#ffffff
+
+    class Operation,Response allowed
+    class Unauthorized,Forbidden denied
+    class Token,Role decision
+```
+
+### Security Principles
+
+- Passwords are hashed using Argon2id.
+- Protected backend operations require authenticated access.
+- Authorization is enforced through role-based permissions.
+- Frontend controls reflect user permissions.
+- Public registration does not grant administrative access.
+- API keys and JWT signing secrets remain backend environment variables.
+- Human verification is required before confirmed incident resolution and verified memory retention.
+- Production deployments should use HTTPS and securely managed secrets.
+
 ---
 
 ## Local Setup Instructions
 
-### 1. Frontend Setup
+### Prerequisites
+
+Ensure the following are installed:
+
+- Node.js and npm
+- Python
+- PostgreSQL or Docker
+- Git
+- Groq API credentials for live AI investigation
+- Hindsight Cloud credentials for live memory integration
+
+### 1. Clone the Repository
+
+```bash
+git clone https://github.com/yugesh23/IncidentIQ.git
+cd IncidentIQ
+```
+
+### 2. Frontend Setup
 
 ```bash
 npm install
 cp .env.example .env.local
+```
+
+For Windows PowerShell:
+
+```powershell
+Copy-Item .env.example .env.local
 ```
 
 Run the Vite development server:
@@ -571,30 +959,78 @@ Run the Vite development server:
 npm run dev
 ```
 
-Frontend runs at `http://localhost:5173`. Set `VITE_USE_LIVE_API=false` in `.env.local` for offline synthetic demo mode, or `VITE_USE_LIVE_API=true` to connect to FastAPI.
+Frontend runs at:
 
-### 2. Backend Setup (FastAPI + PostgreSQL)
+`http://localhost:5173`
+
+Set `VITE_USE_LIVE_API=false` in `.env.local` for offline synthetic demo mode, or `VITE_USE_LIVE_API=true` to connect to FastAPI.
+
+### 3. Backend Setup (FastAPI + PostgreSQL)
+
+Open a separate terminal from the repository root.
 
 ```bash
 cd backend
 python -m venv .venv
-# Windows PowerShell:
-.\.venv\Scripts\Activate.ps1
-# macOS / Linux:
-# source .venv/bin/activate
+```
 
+Windows PowerShell:
+
+```powershell
+.\.venv\Scripts\Activate.ps1
+```
+
+macOS / Linux:
+
+```bash
+source .venv/bin/activate
+```
+
+Install backend dependencies:
+
+```bash
 pip install -r requirements.txt
+```
+
+Create the backend environment file.
+
+Windows PowerShell:
+
+```powershell
+Copy-Item .env.example .env
+```
+
+macOS / Linux:
+
+```bash
 cp .env.example .env
 ```
 
 Edit `backend/.env` with your PostgreSQL `DATABASE_URL`, a strong random `JWT_SECRET_KEY` (minimum 16 characters; 32+ recommended), and optional `GROQ_API_KEY` / `HINDSIGHT_*` values.
 
-### 3. Database Configuration & Migrations
+For live AI and memory workflows, the corresponding service credentials must be configured.
 
-Ensure PostgreSQL is running and the target database exists (for example `incidentiq` on port `5433` or `5432`), then run Alembic migrations:
+Generate a strong random JWT signing secret locally:
 
 ```bash
-cd backend
+python -c "import secrets; print(secrets.token_urlsafe(48))"
+```
+
+Keep the generated value private.
+
+### 4. Database Configuration & Migrations
+
+Ensure PostgreSQL is running and the target database exists (for example `incidentiq` on port `5433` or `5432`).
+
+Example database connection URL:
+
+```env
+DATABASE_URL=postgresql+psycopg://YOUR_USER:YOUR_PASSWORD@localhost:5433/incidentiq
+```
+
+From inside the `backend` directory, run Alembic migrations:
+
+```bash
 alembic upgrade head
 ```
 
@@ -604,21 +1040,39 @@ Verify current migration head (`bb2db9ea3520`):
 alembic current
 ```
 
-### 4. Initialize an Administrator Account
+### 5. Initialize an Administrator Account
 
-Public registration (`/register` -> `POST /api/v1/auth/register`) assigns read-only **Viewer** access only. Create the initial **Admin** account securely via CLI (reads password interactively via `getpass`, or from a named environment variable—no hardcoded credentials exist in source code):
+Public registration (`/register` -> `POST /api/v1/auth/register`) assigns read-only **Viewer** access only.
+
+Create the initial **Admin** account securely via CLI (reads password interactively via `getpass`, or from a named environment variable—no hardcoded credentials exist in source code).
+
+From inside the `backend` directory:
 
 ```bash
-cd backend
 python init_admin.py --email admin@example.com --name "Platform Admin"
 ```
 
-Start the FastAPI server:
+Enter a strong password when prompted.
+
+### 6. Start the Backend
+
+From inside the `backend` directory:
 
 ```bash
-cd backend
 uvicorn main:app --reload --port 8000
 ```
+
+### Application Endpoints
+
+| Service | URL |
+|---|---|
+| Frontend | http://localhost:5173 |
+| Backend | http://localhost:8000 |
+| Swagger API Documentation | http://localhost:8000/docs |
+| ReDoc API Documentation | http://localhost:8000/redoc |
+| Login | http://localhost:5173/login |
+| Registration | http://localhost:5173/register |
+| Dashboard | http://localhost:5173/app/dashboard |
 
 ---
 
@@ -631,6 +1085,14 @@ uvicorn main:app --reload --port 8000
 | `VITE_API_BASE_URL` | FastAPI base URL | `http://localhost:8000/api/v1` |
 | `VITE_WS_BASE_URL` | WebSocket base URL placeholder | `ws://localhost:8000/ws` |
 | `VITE_USE_LIVE_API` | `"true"` for live FastAPI backend, `"false"` for local mock adapter | `false` |
+
+Example frontend configuration:
+
+```env
+VITE_API_BASE_URL=http://localhost:8000/api/v1
+VITE_WS_BASE_URL=ws://localhost:8000/ws
+VITE_USE_LIVE_API=true
+```
 
 > Never store API keys, database passwords, or JWT signing secrets in `VITE_*` variables.
 
@@ -648,52 +1110,190 @@ uvicorn main:app --reload --port 8000
 | `HINDSIGHT_BASE_URL` | Hindsight API endpoint | For live memory sync |
 | `HINDSIGHT_BANK_ID` | Target Hindsight memory bank ID | For live memory sync |
 
+Example backend configuration:
+
+```env
+DATABASE_URL=postgresql+psycopg://YOUR_USER:YOUR_PASSWORD@localhost:5433/incidentiq
+
+JWT_SECRET_KEY=REPLACE_WITH_A_STRONG_RANDOM_SECRET
+JWT_ALGORITHM=HS256
+JWT_ACCESS_TOKEN_EXPIRE_MINUTES=60
+
+GROQ_API_KEY=YOUR_GROQ_API_KEY
+GROQ_MODEL=openai/gpt-oss-120b
+
+HINDSIGHT_API_KEY=YOUR_HINDSIGHT_API_KEY
+HINDSIGHT_BASE_URL=YOUR_HINDSIGHT_API_ENDPOINT
+HINDSIGHT_BANK_ID=YOUR_HINDSIGHT_BANK_ID
+```
+
+> All values above are placeholders. Never commit real credentials or environment secrets to GitHub.
+
 ---
 
 ## Demo Workflow
 
-1. **Authenticate**: Sign in via `/login` as an **Admin** or **Responder** (or register a **Viewer** at `/register` and promote via **Settings → User Access & Roles** as Admin).
-2. **Baseline vs. Memory Comparison (`/app/comparison`)**: Select a failure scenario (such as *Database connection pool exhaustion*) and click **Run Comparison**. IncidentIQ creates two separate fresh incidents (`INC-...`), runs Groq with `memoryEnabled=false` on the baseline incident, then runs Groq + Hindsight recall (`memoryEnabled=true`) on the second fresh incident and displays recalled memories, AI hypotheses, safety-checked recommendations, and observed execution durations side by side.
-3. **Human Verification & Retain (`/app/investigate/:id`)**: Record an ineffective attempt, approve a candidate hypothesis, confirm recovery, and retain the verified outcome to Hindsight Cloud.
-4. **Reflect (`/app/memory` → Lessons Learned)**: Run **Generate Reflection** to synthesize patterns and failed attempts across retained operational history.
+### Step 1 — Authenticate
+
+Sign in via `/login` as an **Admin** or **Responder** (or register a **Viewer** at `/register` and promote via **Settings → User Access & Roles** as Admin).
+
+### Step 2 — Baseline vs. Memory Comparison
+
+Navigate to `/app/comparison`.
+
+Select a failure scenario (such as *Database connection pool exhaustion*) and click **Run Comparison**.
+
+IncidentIQ creates two separate fresh incidents (`INC-...`), runs Groq with `memoryEnabled=false` on the baseline incident, then runs Groq + Hindsight recall (`memoryEnabled=true`) on the second fresh incident and displays recalled memories, AI hypotheses, safety-checked recommendations, and observed execution durations side by side.
+
+### Step 3 — Human Verification & Retain
+
+Navigate to `/app/investigate/:id`.
+
+Record an ineffective attempt, approve a candidate hypothesis, confirm recovery, and retain the verified outcome to Hindsight Cloud.
+
+### Step 4 — Reflect
+
+Navigate to `/app/memory` → **Lessons Learned**.
+
+Run **Generate Reflection** to synthesize patterns and failed attempts across retained operational history.
+
+### Demonstration Flow
+
+```mermaid
+flowchart LR
+    Login["Authenticate"]
+    Simulator["Select Synthetic Scenario"]
+    Comparison["Run Memory Comparison"]
+    Investigation["Review AI Investigation"]
+    Verification["Human Verification"]
+    Retain["Retain Experience"]
+    Reflect["Generate Reflection"]
+
+    Login --> Simulator
+    Simulator --> Comparison
+    Comparison --> Investigation
+    Investigation --> Verification
+    Verification --> Retain
+    Retain --> Reflect
+
+    classDef process fill:#1d4ed8,stroke:#60a5fa,color:#ffffff
+    classDef memory fill:#6d28d9,stroke:#a78bfa,color:#ffffff
+    classDef verified fill:#047857,stroke:#34d399,color:#ffffff
+
+    class Login,Simulator,Comparison,Investigation process
+    class Verification verified
+    class Retain,Reflect memory
+```
+
+### What the Demonstration Shows
+
+- Structured incident management.
+- Live AI-powered investigation.
+- Historical memory retrieval.
+- Baseline and memory-assisted investigation comparison.
+- Human-verified incident resolution.
+- Persistent operational learning.
+- Historical intelligence synthesis.
+
+The demonstration uses synthetic infrastructure incidents rather than intentionally disrupting production systems.
 
 ---
 
 ## Verification Scripts
 
+### Frontend Checks
+
+From the repository root:
+
 ```bash
-# Frontend checks
 npm run typecheck
 npm run lint
 npm test
 npm run build
+```
 
-# Backend checks (inside backend/)
+### Backend Checks
+
+From inside the `backend` directory:
+
+```bash
 pytest -v tests/
 ```
+
+### Verification Coverage
+
+| Area | Verification Approach |
+|---|---|
+| Frontend Types | TypeScript checks |
+| Code Quality | Linting |
+| Frontend Behavior | Vitest |
+| Browser Workflows | Playwright |
+| Backend Behavior | Pytest |
+| API Contracts | FastAPI Swagger documentation |
+| Production Bundle | Vite build |
+| Database Schema | Alembic migrations |
 
 ---
 
 ## Known Limitations
 
 - Telemetry charts, alert signals, and simulator failures use synthetic infrastructure payloads rather than live Prometheus/Kubernetes exporters.
+
 - Automated remediation execution is intentionally omitted; IncidentIQ requires manual engineer verification and approval before resolving incidents or retaining memories.
+
 - Playwright E2E specs (`tests/e2e/incidentiq.spec.ts`) target the offline demo mode (`VITE_USE_LIVE_API=false`) without login credentials; when `VITE_USE_LIVE_API=true` is active, routes under `/app/*` and `/demo` require a verified JWT session.
+
 - Production Vite bundle builds cleanly (`dist/`) with a single-chunk size notice (>500 kB) because route-level code splitting is not yet enabled.
+
+- Observed investigation durations are demonstration measurements and should not be interpreted as proven production-level MTTR improvements.
+
+---
+
+## Future Scope
+
+The following are potential future enhancements rather than currently implemented capabilities.
+
+| Enhancement | Objective |
+|---|---|
+| Prometheus Integration | Real-time infrastructure metrics |
+| Kubernetes Integration | Container and workload observability |
+| Slack Integration | Collaborative incident response |
+| PagerDuty Integration | On-call incident notifications |
+| Advanced Agent Orchestration | Multi-stage investigation workflows |
+| OpenTelemetry Integration | Distributed traces and telemetry |
+| Enterprise SSO | Organization-level authentication |
+| Route-Level Code Splitting | Optimized frontend bundle loading |
+| Controlled Performance Benchmarks | Measure memory-assisted investigation effectiveness |
+| Production Deployment | Secure and scalable application hosting |
+| Advanced Memory Governance | Memory lifecycle and retention controls |
+
+---
+
+## Project Repository
+
+**Project:** IncidentIQ
+
+**Event:** Hack With Hyderabad 4.0
+
+**Repository:** [github.com/yugesh23/IncidentIQ](https://github.com/yugesh23/IncidentIQ)
 
 ---
 
 <div align="center">
 
-## IncidentIQ
+# IncidentIQ
 
-**Investigate. Resolve. Remember. Learn.**
+### Investigate. Resolve. Remember. Learn.
 
 From reactive incident response to continuous operational intelligence.
 
-**Built for Hack With Hyderabad 4.0**
+**Evidence First. Human Verified. Memory Powered.**
 
-[![GitHub Repository](https://img.shields.io/badge/GitHub-IncidentIQ-181717?style=for-the-badge&logo=github)](https://github.com/yugesh23/IncidentIQ)
+---
+
+Built for **Hack With Hyderabad 4.0**
+
+[View Source Code](https://github.com/yugesh23/IncidentIQ) · [Back to Top](#incidentiq)
 
 **Resolve faster. Remember everything.**
 
