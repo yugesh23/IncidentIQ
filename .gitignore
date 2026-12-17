@@ -7,10 +7,32 @@ yarn-error.log*
 pnpm-debug.log*
 lerna-debug.log*
 
-node_modules
-dist
-dist-ssr
+# Node & build outputs
+node_modules/
+dist/
+dist-ssr/
+.vite/
+.cache/
+test-results/
+playwright-report/
+
+# Environment secrets (keep *.example tracked)
+.env
+.env.*
+!.env.example
+**/.env
+**/.env.*
+!**/.env.example
 *.local
+
+# Python environments & caches
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.seed-tools/
 
 # Editor directories and files
 .vscode/*
@@ -22,11 +44,3 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
-
-.env
-.env.*
-!.env.example
-.venv/
-node_modules/
-__pycache__/
-dist/

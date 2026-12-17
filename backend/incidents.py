@@ -8,8 +8,9 @@ from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from auth import require_admin, require_authenticated, require_responder
 from database import get_db
-from models import IncidentModel
+from models import IncidentModel, UserModel
 from schemas import (
     IncidentCreate,
     IncidentUpdate,
@@ -66,7 +67,10 @@ def get_record(
 # ==========================================
 
 @router.get("")
-def list_incidents(db: Session = Depends(get_db)):
+def list_incidents(
+    db: Session = Depends(get_db),
+    _user: UserModel = Depends(require_authenticated),
+):
     records = db.scalars(
         select(IncidentModel).order_by(
             IncidentModel.created_at.desc()
@@ -84,6 +88,7 @@ def list_incidents(db: Session = Depends(get_db)):
 def get_incident(
     incident_id: str,
     db: Session = Depends(get_db),
+    _user: UserModel = Depends(require_authenticated),
 ):
     return get_record(incident_id, db).payload
 
@@ -96,6 +101,7 @@ def get_incident(
 def create_incident(
     data: IncidentCreate,
     db: Session = Depends(get_db),
+    _user: UserModel = Depends(require_responder),
 ):
     incident_id = f"INC-{uuid4().hex[:12].upper()}"
     timestamp = now()
@@ -175,6 +181,7 @@ def update_incident(
     incident_id: str,
     data: IncidentUpdate,
     db: Session = Depends(get_db),
+    _user: UserModel = Depends(require_responder),
 ):
     record = get_record(incident_id, db, lock=True)
 
@@ -231,6 +238,7 @@ def update_incident(
 def delete_incident(
     incident_id: str,
     db: Session = Depends(get_db),
+    _user: UserModel = Depends(require_admin),
 ):
     record = get_record(incident_id, db, lock=True)
 
@@ -262,6 +270,7 @@ def investigate_incident(
     incident_id: str,
     data: InvestigationRequest,
     db: Session = Depends(get_db),
+    _user: UserModel = Depends(require_responder),
 ):
     record = get_record(incident_id, db)
     incident = dict(record.payload)

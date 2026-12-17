@@ -24,6 +24,7 @@ import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Select } from '@/components/ui/input'
 import { EmptyState, ErrorState, PageLoadingSkeleton } from '@/components/ui/states'
+import { API_CONFIG } from '@/config/env'
 import { useIncidentIQState } from '@/hooks/useIncidentIQData'
 
 export function AnalyticsPage() {
@@ -224,7 +225,11 @@ export function AnalyticsPage() {
       <PageHeader
         title="Analytics"
         description="Chronological incident metrics computed directly from current workspace records. Sample sizes and simulated baselines are labeled transparently."
-        badge={<SimulatedBadge label={`Sample n=${filteredIncidents.length} (Local Demo)`} />}
+        badge={
+          <SimulatedBadge
+            label={`Sample n=${filteredIncidents.length} (${API_CONFIG.useLiveBackend ? 'PostgreSQL · Synthetic Telemetry' : 'Local Demo'})`}
+          />
+        }
         actions={
           <>
             <Select
@@ -474,7 +479,9 @@ export function AnalyticsPage() {
               <CardHeader>
                 <div className="flex items-center justify-between">
                   <CardTitle>Resolution Duration: With vs. Without Memory</CardTitle>
-                  <SimulatedBadge label="Simulated Dataset" />
+                  <SimulatedBadge
+                    label={API_CONFIG.useLiveBackend ? 'Synthetic Telemetry' : 'Simulated Dataset'}
+                  />
                 </div>
                 <CardDescription>
                   Compares resolved incidents in the current dataset when both cohorts have samples

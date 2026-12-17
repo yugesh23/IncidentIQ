@@ -1,4 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useAuth } from '@/contexts/useAuth'
 import {
   apiClient,
   type CreateIncidentInput,
@@ -12,15 +13,29 @@ import type {
   InvestigationHypothesis,
   Playbook,
   PostmortemReport,
+  UserRole,
 } from '@/types/incident'
 
 export const INCIDENTIQ_QUERY_KEY = ['incidentiq-workspace-state'] as const
+export const INCIDENTIQ_USERS_QUERY_KEY = ['incidentiq-users-list'] as const
 
 export function useIncidentIQState() {
+  const { isAuthenticated, isLoading } = useAuth()
   return useQuery({
     queryKey: INCIDENTIQ_QUERY_KEY,
     queryFn: () => apiClient.getFullState(),
     staleTime: 10_000,
+    enabled: isAuthenticated && !isLoading,
+  })
+}
+
+export function useAdminUsers() {
+  const { isAuthenticated, isAdmin } = useAuth()
+  return useQuery({
+    queryKey: INCIDENTIQ_USERS_QUERY_KEY,
+    queryFn: () => apiClient.listUsers(),
+    staleTime: 15_000,
+    enabled: isAuthenticated && isAdmin,
   })
 }
 
@@ -182,6 +197,18 @@ export function useIncidentIQMutations() {
     onSuccess: invalidate,
   })
 
+  const generateReflection = useMutation({
+    mutationFn: (query: string) => apiClient.generateReflection(query),
+  })
+
+  const updateUserRole = useMutation({
+    mutationFn: ({ userId, role }: { userId: string; role: UserRole }) =>
+      apiClient.updateUserRole(userId, role),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: INCIDENTIQ_USERS_QUERY_KEY })
+    },
+  })
+
   return {
     createIncident,
     triggerScenario,
@@ -202,5 +229,7 @@ export function useIncidentIQMutations() {
     updatePostmortem,
     updateDemoLab,
     resetDemo,
+    generateReflection,
+    updateUserRole,
   }
 }

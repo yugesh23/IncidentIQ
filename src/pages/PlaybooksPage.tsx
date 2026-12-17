@@ -24,9 +24,11 @@ import {
 } from '@/components/ui/dialog'
 import { Input, Textarea } from '@/components/ui/input'
 import { EmptyState, PageLoadingSkeleton } from '@/components/ui/states'
+import { useAuth } from '@/contexts/useAuth'
 import { useIncidentIQMutations, useIncidentIQState } from '@/hooks/useIncidentIQData'
 
 export function PlaybooksPage() {
+  const { canOperate } = useAuth()
   const { data: state, isLoading } = useIncidentIQState()
   const { createPlaybook, recordPlaybookOutcome } = useIncidentIQMutations()
   const [search, setSearch] = useState('')
@@ -104,7 +106,7 @@ export function PlaybooksPage() {
         title="Playbooks"
         description="Searchable troubleshooting workflows with interactive step outcome recording and safety guardrails."
         actions={
-          <Button size="sm" onClick={() => setCreateOpen(true)}>
+          <Button size="sm" disabled={!canOperate} onClick={() => setCreateOpen(true)}>
             <Plus className="h-3.5 w-3.5" /> New Playbook
           </Button>
         }

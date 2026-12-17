@@ -9,4 +9,10 @@ import { computeDashboardMetrics, mockApiClient } from './mockClient'
 export const apiClient = API_CONFIG.useLiveBackend ? liveApiClient : mockApiClient
 
 export { computeDashboardMetrics, liveApiClient, mockApiClient }
-export type { CreateIncidentInput, IncidentIQApiClient, ResolveIncidentInput } from './apiClient'
+export { ApiClientError } from './apiClient'
+export type {
+  CreateIncidentInput,
+  IncidentIQApiClient,
+  ReflectionResponse,
+  ResolveIncidentInput,
+} from './apiClient'

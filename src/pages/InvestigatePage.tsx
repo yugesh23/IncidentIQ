@@ -26,6 +26,8 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Input, Select, Textarea } from '@/components/ui/input'
 import { ErrorState, PageLoadingSkeleton } from '@/components/ui/states'
 import { Progress, Switch } from '@/components/ui/switch'
+import { API_CONFIG } from '@/config/env'
+import { useAuth } from '@/contexts/useAuth'
 import { useIncidentIQMutations, useIncidentIQState } from '@/hooks/useIncidentIQData'
 import { formatDateTime } from '@/lib/utils'
 import type { Incident } from '@/types/incident'
@@ -56,6 +58,7 @@ function buildPlainLanguageSummary(incident: Incident): string {
 export function InvestigatePage() {
   const { id } = useParams<{ id: string }>()
   const navigate = useNavigate()
+  const { canOperate } = useAuth()
   const { data: state, isLoading, isError, refetch } = useIncidentIQState()
   const {
     runInvestigation,
@@ -232,7 +235,13 @@ export function InvestigatePage() {
           <div className="flex items-center gap-1.5 flex-wrap">
             <SeverityBadge severity={incident.severity} compact />
             <StatusBadge status={incident.status} />
-            <SimulatedBadge label="Simulated Analysis · No Live Commands" />
+            <SimulatedBadge
+              label={
+                API_CONFIG.useLiveBackend
+                  ? 'Groq AI + Synthetic Telemetry · No Live Commands'
+                  : 'Simulated Analysis · No Live Commands'
+              }
+            />
           </div>
         }
         actions={
@@ -275,7 +284,8 @@ export function InvestigatePage() {
               <Button
                 size="sm"
                 onClick={() => handleRunInvestigation(memoryEnabled)}
-                disabled={runInvestigation.isPending || streamingStage !== null}
+                disabled={!canOperate || runInvestigation.isPending || streamingStage !== null}
+                title={canOperate ? undefined : 'Responder or Admin role required'}
               >
                 {(incident.investigationRunCount ?? 0) > 0 ? (
                   <>
@@ -644,7 +654,7 @@ export function InvestigatePage() {
                     size="sm"
                     variant="outline"
                     onClick={handleRecordAttempt}
-                    disabled={recordAttempt.isPending}
+                    disabled={!canOperate || recordAttempt.isPending}
                   >
                     <PlusCircle className="h-3.5 w-3.5" /> Record Attempt
                   </Button>
@@ -678,7 +688,9 @@ export function InvestigatePage() {
                 <Badge variant="neutral">WebSocket Ready</Badge>
               </div>
               <CardDescription>
-                Live investigation checkpoints (simulated locally; WebSocket-ready for FastAPI)
+                {API_CONFIG.useLiveBackend
+                  ? 'Investigation checkpoints recorded by the FastAPI backend'
+                  : 'Live investigation checkpoints (simulated locally; WebSocket-ready for FastAPI)'}
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-2.5 max-h-52 overflow-y-auto text-xs">
@@ -807,7 +819,7 @@ export function InvestigatePage() {
                   <div className="flex flex-col gap-2 pt-1">
                     <Button
                       onClick={() => handleVerifyAndSave(true)}
-                      disabled={resolveIncident.isPending}
+                      disabled={!canOperate || resolveIncident.isPending}
                     >
                       <CheckCircle2 className="h-4 w-4" /> Verify Recovery &amp; Retain Verified
                       Learning
@@ -815,7 +827,7 @@ export function InvestigatePage() {
                     <Button
                       variant="outline"
                       onClick={() => handleVerifyAndSave(false)}
-                      disabled={resolveIncident.isPending}
+                      disabled={!canOperate || resolveIncident.isPending}
                     >
                       Verify Recovery Only (Do Not Retain)
                     </Button>

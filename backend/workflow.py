@@ -7,8 +7,9 @@ from pydantic import BaseModel, Field
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from auth import require_authenticated, require_responder
 from database import get_db
-from models import IncidentModel
+from models import IncidentModel, UserModel
 from schemas import IncidentResolution
 from incidents import get_record, now
 from hindsight_service import retain_verified_incident
@@ -66,6 +67,7 @@ def record_attempt(
     incident_id: str,
     data: AttemptInput,
     db: Session = Depends(get_db),
+    _user: UserModel = Depends(require_responder),
 ):
     record = get_record(incident_id, db, lock=True)
     incident = dict(record.payload)
@@ -99,6 +101,7 @@ def add_note(
     incident_id: str,
     data: NoteInput,
     db: Session = Depends(get_db),
+    _user: UserModel = Depends(require_responder),
 ):
     record = get_record(incident_id, db, lock=True)
     incident = dict(record.payload)
@@ -130,6 +133,7 @@ def update_hypothesis(
     hypothesis_id: str,
     data: HypothesisInput,
     db: Session = Depends(get_db),
+    _user: UserModel = Depends(require_responder),
 ):
     record = get_record(incident_id, db, lock=True)
     incident = dict(record.payload)
@@ -174,6 +178,7 @@ def toggle_step(
     incident_id: str,
     step_id: str,
     db: Session = Depends(get_db),
+    _user: UserModel = Depends(require_responder),
 ):
     record = get_record(incident_id, db, lock=True)
     incident = dict(record.payload)
@@ -294,6 +299,7 @@ def resolve_incident(
     incident_id: str,
     data: IncidentResolution,
     db: Session = Depends(get_db),
+    _user: UserModel = Depends(require_responder),
 ):
     if incident_id != data.incidentId:
         raise HTTPException(400, "Incident ID mismatch")
@@ -392,6 +398,7 @@ def resolve_incident(
 def retry_retention(
     incident_id: str,
     db: Session = Depends(get_db),
+    _user: UserModel = Depends(require_responder),
 ):
     return save_verified_memory(incident_id, db)
 
@@ -401,7 +408,10 @@ def retry_retention(
 # ==========================================
 
 @router.get("/memories")
-def list_memories(db: Session = Depends(get_db)):
+def list_memories(
+    db: Session = Depends(get_db),
+    _user: UserModel = Depends(require_authenticated),
+):
     records = db.scalars(select(IncidentModel)).all()
 
     return [

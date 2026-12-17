@@ -4,19 +4,28 @@ import {
   ApiClientError,
   type IncidentIQApiClient,
 } from './apiClient'
+import {
+  getStoredAuthToken,
+  notifyUnauthorized,
+  setStoredAuthToken,
+} from './authStorage'
 
 import type {
   AlertItem,
   AnalyticsSummary,
   AppSettings,
   AuditEvent,
+  AuthTokenResponse,
+  AuthUser,
   DemoLabState,
   Incident,
   IntegrationHealth,
   MemoryRecord,
   Playbook,
   PostmortemReport,
+  ReflectionResponse,
   ServiceEntity,
+  UserRole,
 } from '@/types/incident'
 
 import type { IncidentIQState } from './storage'
@@ -45,6 +54,7 @@ async function fetchWithTimeoutAndRetry<T>(
   const timeoutMs =
     path.includes('/investigate') ||
     path.includes('/resolve') ||
+    path.includes('/reflect') ||
     path.endsWith('/retain') ||
     path.endsWith('/check')
       ? 100_000
@@ -67,6 +77,11 @@ async function fetchWithTimeoutAndRetry<T>(
 
       headers.set('Accept', 'application/json')
 
+      const authToken = getStoredAuthToken()
+      if (authToken && !headers.has('Authorization')) {
+        headers.set('Authorization', `Bearer ${authToken}`)
+      }
+
       if (options.body && !headers.has('Content-Type')) {
         headers.set('Content-Type', 'application/json')
       }
@@ -84,10 +99,22 @@ async function fetchWithTimeoutAndRetry<T>(
           .json()
           .catch(() => null)
 
-        throw new ApiClientError(
+        const detail =
           typeof errorBody?.detail === 'string'
             ? errorBody.detail
-            : `Request failed with status ${response.status}`,
+            : `Request failed with status ${response.status}`
+
+        if (
+          response.status === 401 &&
+          !path.startsWith('/auth/login') &&
+          !path.startsWith('/auth/register')
+        ) {
+          setStoredAuthToken(null)
+          notifyUnauthorized(detail)
+        }
+
+        throw new ApiClientError(
+          detail,
           'HTTP_ERROR',
           response.status,
         )
@@ -154,6 +181,48 @@ async function fetchWithTimeoutAndRetry<T>(
 // ==========================================
 
 export const liveApiClient: IncidentIQApiClient = {
+
+  // ========================================
+  // AUTHENTICATION & RBAC
+  // ========================================
+
+  login: (input) =>
+    fetchWithTimeoutAndRetry<AuthTokenResponse>(
+      '/auth/login',
+      {
+        method: 'POST',
+        body: JSON.stringify(input),
+      },
+    ),
+
+  register: (input) =>
+    fetchWithTimeoutAndRetry<AuthTokenResponse>(
+      '/auth/register',
+      {
+        method: 'POST',
+        body: JSON.stringify(input),
+      },
+    ),
+
+  getCurrentUser: () =>
+    fetchWithTimeoutAndRetry<AuthUser>(
+      '/auth/me',
+    ),
+
+  listUsers: () =>
+    fetchWithTimeoutAndRetry<AuthUser[]>(
+      '/auth/users',
+    ),
+
+  updateUserRole: (userId, role: UserRole) =>
+    fetchWithTimeoutAndRetry<AuthUser>(
+      `/auth/users/${userId}/role`,
+      {
+        method: 'PATCH',
+        body: JSON.stringify({ role }),
+      },
+    ),
+
 
   // ========================================
   // WORKSPACE
@@ -333,6 +402,15 @@ export const liveApiClient: IncidentIQApiClient = {
   listMemories: () =>
     fetchWithTimeoutAndRetry<MemoryRecord[]>(
       '/memories',
+    ),
+
+  generateReflection: (query) =>
+    fetchWithTimeoutAndRetry<ReflectionResponse>(
+      '/memories/reflect',
+      {
+        method: 'POST',
+        body: JSON.stringify({ query }),
+      },
     ),
 
 

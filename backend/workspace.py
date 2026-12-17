@@ -6,8 +6,9 @@ from fastapi import APIRouter, Depends
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from auth import require_admin, require_authenticated, require_responder
 from database import get_db
-from models import IncidentModel
+from models import IncidentModel, UserModel
 
 
 router = APIRouter(
@@ -241,6 +242,7 @@ def build_workspace(db):
 @router.get("/workspace/state")
 def get_workspace_state(
     db: Session = Depends(get_db),
+    _user: UserModel = Depends(require_authenticated),
 ):
     return build_workspace(db)
 
@@ -252,6 +254,7 @@ def get_workspace_state(
 @router.get("/services")
 def list_services(
     db: Session = Depends(get_db),
+    _user: UserModel = Depends(require_authenticated),
 ):
     return build_workspace(db)["services"]
 
@@ -263,6 +266,7 @@ def list_services(
 @router.get("/analytics/summary")
 def analytics_summary(
     db: Session = Depends(get_db),
+    _user: UserModel = Depends(require_authenticated),
 ):
     incidents = load_incidents(db)
 
@@ -317,6 +321,7 @@ def analytics_summary(
 @router.get("/integrations/health")
 def integration_health(
     db: Session = Depends(get_db),
+    _user: UserModel = Depends(require_authenticated),
 ):
     return build_workspace(db)["integrations"]
 
@@ -328,6 +333,7 @@ def integration_health(
 @router.get("/audit")
 def audit_events(
     db: Session = Depends(get_db),
+    _user: UserModel = Depends(require_authenticated),
 ):
     return build_activity(load_incidents(db))
 
@@ -337,7 +343,9 @@ def audit_events(
 # ==========================================
 
 @router.get("/simulator/scenarios")
-def simulator_scenarios():
+def simulator_scenarios(
+    _user: UserModel = Depends(require_authenticated),
+):
     return load_configuration()["scenarios"]
 
 
@@ -432,6 +440,7 @@ def build_workspace(db):
 def update_settings(
     patch: dict = Body(...),
     db: Session = Depends(get_db),
+    _user: UserModel = Depends(require_admin),
 ):
     record = get_workspace_record(db)
     state = deepcopy(record.payload)
@@ -457,6 +466,7 @@ def update_settings(
 def update_demo_lab(
     patch: dict = Body(...),
     db: Session = Depends(get_db),
+    _user: UserModel = Depends(require_responder),
 ):
     record = get_workspace_record(db)
     state = deepcopy(record.payload)
@@ -476,6 +486,7 @@ def update_demo_lab(
 @router.post("/workspace/reset")
 def reset_workspace(
     db: Session = Depends(get_db),
+    _user: UserModel = Depends(require_admin),
 ):
     record = get_workspace_record(db)
     state = deepcopy(record.payload)
@@ -493,6 +504,7 @@ def update_alert(
     alert_id: str,
     data: dict = Body(...),
     db: Session = Depends(get_db),
+    _user: UserModel = Depends(require_responder),
 ):
     status = data.get("status")
 
@@ -534,6 +546,7 @@ def update_alert(
 def create_playbook(
     data: dict = Body(...),
     db: Session = Depends(get_db),
+    _user: UserModel = Depends(require_responder),
 ):
     fields = [
         "name",
@@ -571,6 +584,7 @@ def record_playbook_outcome(
     playbook_id: str,
     data: dict = Body(...),
     db: Session = Depends(get_db),
+    _user: UserModel = Depends(require_responder),
 ):
     record = get_workspace_record(db)
     state = deepcopy(record.payload)
@@ -618,6 +632,7 @@ def update_report(
     report_id: str,
     patch: dict = Body(...),
     db: Session = Depends(get_db),
+    _user: UserModel = Depends(require_responder),
 ):
     record = find_report(db, report_id)
     incident = deepcopy(record.payload)
@@ -645,6 +660,7 @@ def update_report_action(
     action_id: str,
     data: dict = Body(...),
     db: Session = Depends(get_db),
+    _user: UserModel = Depends(require_responder),
 ):
     record = find_report(db, report_id)
     incident = deepcopy(record.payload)
@@ -679,6 +695,7 @@ def update_report_action(
 def trigger_simulator(
     data: dict = Body(...),
     db: Session = Depends(get_db),
+    _user: UserModel = Depends(require_responder),
 ):
     config = load_configuration()
 
@@ -772,6 +789,7 @@ def trigger_simulator(
 def check_integration(
     integration_id: str,
     db: Session = Depends(get_db),
+    _user: UserModel = Depends(require_admin),
 ):
     from sqlalchemy import text
     from groq import Groq
@@ -838,3 +856,47 @@ def check_integration(
     save_workspace(db, record, state)
 
     return {**integration, **check}
+
+
+
+# ==========================================
+# HINDSIGHT REFLECT - HISTORICAL INTELLIGENCE
+# ==========================================
+
+from time import perf_counter
+from pydantic import BaseModel, Field
+from hindsight_service import reflect_on_incidents
+
+
+class ReflectRequest(BaseModel):
+    query: str = Field(min_length=3, max_length=2000)
+
+
+@router.post("/memories/reflect")
+def generate_memory_reflection(
+    data: ReflectRequest,
+    _user: UserModel = Depends(require_responder),
+):
+
+    started = perf_counter()
+
+    try:
+        reflection = reflect_on_incidents(data.query)
+
+    except Exception as exc:
+        raise HTTPException(
+            status_code=502,
+            detail="Hindsight reflection failed."
+        ) from exc
+
+    return {
+        "status": "success",
+        "provider": "Hindsight Cloud",
+        "query": data.query,
+        "reflection": reflection,
+        "generatedAt": utc_now(),
+        "durationMs": round(
+            (perf_counter() - started) * 1000
+        ),
+        "isSimulated": True,
+    }

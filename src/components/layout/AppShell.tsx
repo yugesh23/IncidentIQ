@@ -14,6 +14,8 @@ import {
   FileText,
   FlaskConical,
   LayoutDashboard,
+  Lock,
+  LogOut,
   Menu,
   Plug,
   RotateCcw,
@@ -25,6 +27,7 @@ import {
 } from 'lucide-react'
 import { toast } from 'sonner'
 import { Logo } from '@/components/brand/Logo'
+import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import {
   Dialog,
@@ -35,14 +38,26 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
+import { API_CONFIG } from '@/config/env'
+import { useAuth } from '@/contexts/useAuth'
 import { useIncidentIQMutations, useIncidentIQState } from '@/hooks/useIncidentIQData'
 import { cn, formatRelativeTime } from '@/lib/utils'
 
 export function AppShell() {
+  const { user, isAdmin, isViewer, logout } = useAuth()
   const { data: state } = useIncidentIQState()
   const { resetDemo, updateSettings } = useIncidentIQMutations()
   const location = useLocation()
   const navigate = useNavigate()
+
+  const userDisplayName =
+    user?.fullName ?? (state?.settings.defaultResponder ?? 'IncidentIQ User').split(' (')[0]
+  const userInitials = userDisplayName
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((part) => part[0]?.toUpperCase() ?? '')
+    .join('') || 'IQ'
 
   const [mobileOpen, setMobileOpen] = useState(false)
   const [moreToolsOpen, setMoreToolsOpen] = useState(false)
@@ -525,12 +540,19 @@ export function AppShell() {
                   to="/app/integrations"
                   className="hidden sm:inline-flex items-center gap-1.5 rounded-full border border-[#DDE5E0] bg-[#F6F8F7] px-2.5 py-1 text-[11px] font-medium text-[#566760] hover:border-[#356859] transition-colors"
                 >
-                  <span className="h-1.5 w-1.5 rounded-full bg-[#0369A1]" />
-                  <span>Demo Mode</span>
+                  <span
+                    className={cn(
+                      'h-1.5 w-1.5 rounded-full',
+                      API_CONFIG.useLiveBackend ? 'bg-[#15803D]' : 'bg-[#0369A1]',
+                    )}
+                  />
+                  <span>{API_CONFIG.useLiveBackend ? 'Live API' : 'Demo Mode'}</span>
                 </Link>
               </TooltipTrigger>
               <TooltipContent>
-                Running on simulated local telemetry. External providers disconnected.
+                {API_CONFIG.useLiveBackend
+                  ? 'Connected to FastAPI backend. Memory Reflect uses live Hindsight Cloud.'
+                  : 'Running on simulated local telemetry. External providers disconnected.'}
               </TooltipContent>
             </Tooltip>
 
@@ -609,20 +631,48 @@ export function AppShell() {
                 aria-label="Profile menu"
               >
                 <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[#E3EFE9] text-[#356859] text-[11px] font-semibold">
-                  AR
+                  {userInitials}
                 </span>
-                <span className="hidden md:inline">
-                  {(state?.settings.defaultResponder ?? 'Ananya Rao').split(' (')[0]}
-                </span>
+                <span className="hidden md:inline">{userDisplayName}</span>
+                {user && (
+                  <Badge
+                    variant={
+                      user.role === 'Admin'
+                        ? 'default'
+                        : user.role === 'Responder'
+                          ? 'success'
+                          : 'neutral'
+                    }
+                    className="hidden sm:inline-flex text-[10px] px-1.5 py-0"
+                  >
+                    {user.role}
+                  </Badge>
+                )}
               </button>
               {profileOpen && (
-                <div className="absolute right-0 top-10 z-40 w-60 rounded-[10px] border border-[#DDE5E0] bg-white shadow-lg p-2">
-                  <div className="px-2.5 py-2 border-b border-[#EEF2EF]">
-                    <div className="text-xs font-semibold text-[#182824]">
-                      {(state?.settings.defaultResponder ?? 'Ananya Rao').split(' (')[0]}
+                <div className="absolute right-0 top-10 z-40 w-64 rounded-[10px] border border-[#DDE5E0] bg-white shadow-lg p-2">
+                  <div className="px-2.5 py-2 border-b border-[#EEF2EF] space-y-1">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-xs font-semibold text-[#182824] truncate">
+                        {userDisplayName}
+                      </span>
+                      {user && (
+                        <Badge
+                          variant={
+                            user.role === 'Admin'
+                              ? 'default'
+                              : user.role === 'Responder'
+                                ? 'success'
+                                : 'neutral'
+                          }
+                          className="text-[10px] px-1.5 py-0 shrink-0"
+                        >
+                          {user.role}
+                        </Badge>
+                      )}
                     </div>
-                    <div className="text-[11px] text-[#566760]">
-                      {state?.settings.workspaceName ?? 'Prod-Demo SRE'} · Demo Operator
+                    <div className="text-[11px] text-[#566760] truncate">
+                      {user?.email ?? state?.settings.workspaceName ?? 'Prod-Demo SRE'}
                     </div>
                   </div>
                   <div className="pt-1 space-y-0.5">
@@ -640,15 +690,28 @@ export function AppShell() {
                     >
                       <FlaskConical className="h-3.5 w-3.5" /> Memory Impact Lab
                     </Link>
+                    {isAdmin && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setProfileOpen(false)
+                          setResetConfirmOpen(true)
+                        }}
+                        className="w-full flex items-center gap-2 rounded-[6px] px-2.5 py-1.5 text-xs text-[#B91C1C] hover:bg-[#FEF2F2] cursor-pointer"
+                      >
+                        <RotateCcw className="h-3.5 w-3.5" /> Reset Demo Data
+                      </button>
+                    )}
                     <button
                       type="button"
                       onClick={() => {
                         setProfileOpen(false)
-                        setResetConfirmOpen(true)
+                        logout()
+                        navigate('/login', { replace: true })
                       }}
-                      className="w-full flex items-center gap-2 rounded-[6px] px-2.5 py-1.5 text-xs text-[#B91C1C] hover:bg-[#FEF2F2] cursor-pointer"
+                      className="w-full flex items-center gap-2 rounded-[6px] px-2.5 py-1.5 text-xs text-[#182824] hover:bg-[#F6F8F7] cursor-pointer border-t border-[#EEF2EF] mt-1 pt-2"
                     >
-                      <RotateCcw className="h-3.5 w-3.5" /> Reset Demo Data
+                      <LogOut className="h-3.5 w-3.5 text-[#566760]" /> Sign Out
                     </button>
                   </div>
                 </div>
@@ -663,6 +726,16 @@ export function AppShell() {
             state?.settings.compactDensity ? 'px-4 py-4 lg:px-6' : 'px-4 py-6 lg:px-8',
           )}
         >
+          {isViewer && (
+            <div className="mb-4 rounded-[8px] border border-[#DDE5E0] bg-white px-3.5 py-2 text-xs text-[#566760] flex items-center gap-2">
+              <Lock className="h-3.5 w-3.5 text-[#356859] shrink-0" />
+              <span>
+                Signed in as <strong className="text-[#182824]">{userDisplayName}</strong> with{' '}
+                <strong className="text-[#182824]">Viewer</strong> (read-only) permissions. Incident
+                mutations, investigations, and admin settings are restricted.
+              </span>
+            </div>
+          )}
           <Outlet />
         </main>
       </div>

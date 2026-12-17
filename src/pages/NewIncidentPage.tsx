@@ -9,6 +9,7 @@ import { PageHeader } from '@/components/shared/PageHeader'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Input, Select, Textarea } from '@/components/ui/input'
+import { useAuth } from '@/contexts/useAuth'
 import { useIncidentIQMutations, useIncidentIQState } from '@/hooks/useIncidentIQData'
 
 const MAX_LOG_FILE_BYTES = 256 * 1024
@@ -27,6 +28,7 @@ const createIncidentSchema = z.object({
 type CreateIncidentFormValues = z.infer<typeof createIncidentSchema>
 
 export function NewIncidentPage() {
+  const { canOperate } = useAuth()
   const { data: state } = useIncidentIQState()
   const { createIncident } = useIncidentIQMutations()
   const navigate = useNavigate()
@@ -226,7 +228,7 @@ export function NewIncidentPage() {
               <Button type="button" variant="outline" onClick={() => navigate('/app/incidents')}>
                 Cancel
               </Button>
-              <Button type="submit" disabled={isSubmitting}>
+              <Button type="submit" disabled={isSubmitting || !canOperate}>
                 Create Incident
               </Button>
             </div>

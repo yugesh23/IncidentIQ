@@ -84,11 +84,19 @@ export function LandingPage() {
               Human Control
             </a>
           </nav>
-          <Button size="sm" asChild>
-            <Link to="/demo">
-              Launch Interactive Demo <ArrowRight className="h-3.5 w-3.5" />
+          <div className="flex items-center gap-3">
+            <Link
+              to="/login"
+              className="text-xs sm:text-sm font-medium text-[#566760] hover:text-[#182824] transition-colors"
+            >
+              Sign In
             </Link>
-          </Button>
+            <Button size="sm" asChild>
+              <Link to="/demo">
+                Launch Interactive Demo <ArrowRight className="h-3.5 w-3.5" />
+              </Link>
+            </Button>
+          </div>
         </div>
       </header>
 

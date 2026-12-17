@@ -30,6 +30,7 @@ import { Select } from '@/components/ui/input'
 import { PageLoadingSkeleton } from '@/components/ui/states'
 import { Progress } from '@/components/ui/switch'
 import { SIMULATOR_SCENARIOS } from '@/data/simulatorData'
+import { useAuth } from '@/contexts/useAuth'
 import { useIncidentIQMutations, useIncidentIQState } from '@/hooks/useIncidentIQData'
 
 const LAB_SCENARIO_IDS = [
@@ -49,6 +50,7 @@ interface DemoStepDef {
 }
 
 export function DemoPortalPage() {
+  const { canOperate, isAdmin } = useAuth()
   const { data: state, isLoading } = useIncidentIQState()
   const {
     triggerScenario,
@@ -267,6 +269,8 @@ export function DemoPortalPage() {
         }
         toast.success('Step 9 complete: Memory Impact Lab walkthrough finished!')
       }
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : 'Failed to execute Demo Lab step.')
     } finally {
       setBusy(false)
     }
@@ -318,10 +322,20 @@ export function DemoPortalPage() {
         actions={
           <div className="flex items-center gap-2 flex-wrap">
             <DemoLabNav />
-            <Button variant="outline" size="sm" onClick={handleReplayScenario}>
+            <Button
+              variant="outline"
+              size="sm"
+              disabled={!canOperate || busy}
+              onClick={handleReplayScenario}
+            >
               <Play className="h-3.5 w-3.5" /> Replay Scenario
             </Button>
-            <Button variant="outline" size="sm" onClick={() => setResetOpen(true)}>
+            <Button
+              variant="outline"
+              size="sm"
+              disabled={!isAdmin || busy}
+              onClick={() => setResetOpen(true)}
+            >
               <RotateCcw className="h-3.5 w-3.5" /> Reset
             </Button>
           </div>
@@ -441,7 +455,7 @@ export function DemoPortalPage() {
             </CardHeader>
             <CardContent className="space-y-4">
               <div className="flex flex-wrap items-center gap-2.5">
-                <Button onClick={handleExecutePrimaryAction} disabled={busy}>
+                <Button onClick={handleExecutePrimaryAction} disabled={!canOperate || busy}>
                   <Play className="h-4 w-4" /> {currentStepDef.actionLabel}
                 </Button>
                 {demoLab.currentStep < 9 && (
@@ -449,7 +463,7 @@ export function DemoPortalPage() {
                     variant="outline"
                     size="sm"
                     onClick={() => markDoneAndAdvance(demoLab.currentStep)}
-                    disabled={busy}
+                    disabled={!canOperate || busy}
                   >
                     <SkipForward className="h-3.5 w-3.5" /> Skip Step
                   </Button>

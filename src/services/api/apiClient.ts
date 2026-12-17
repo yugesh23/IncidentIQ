@@ -3,17 +3,23 @@ import type {
   AnalyticsSummary,
   AppSettings,
   AuditEvent,
+  AuthTokenResponse,
+  AuthUser,
   DemoLabState,
   Evidence,
   Incident,
   IntegrationHealth,
   Investigation,
   InvestigationHypothesis,
+  LoginInput,
   MemoryRecord,
   Playbook,
   PostmortemReport,
   Recommendation,
+  ReflectionResponse,
+  RegisterInput,
   ServiceEntity,
+  UserRole,
 } from '@/types/incident'
 import type { IncidentIQState } from './storage'
 
@@ -24,6 +30,7 @@ export type {
   IntegrationHealth,
   Investigation,
   Recommendation,
+  ReflectionResponse,
   ServiceEntity,
 }
 
@@ -70,6 +77,11 @@ export class ApiClientError extends Error {
  * Hindsight Cloud, Prometheus, WebSockets, and LangGraph orchestration.
  */
 export interface IncidentIQApiClient {
+  login(input: LoginInput): Promise<AuthTokenResponse>
+  register(input: RegisterInput): Promise<AuthTokenResponse>
+  getCurrentUser(): Promise<AuthUser>
+  listUsers(): Promise<AuthUser[]>
+  updateUserRole(userId: string, role: UserRole): Promise<AuthUser>
   getFullState(): Promise<IncidentIQState>
   resetDemo(): Promise<IncidentIQState>
   listIncidents(): Promise<Incident[]>
@@ -107,6 +119,7 @@ export interface IncidentIQApiClient {
   }>
   deleteIncident(id: string): Promise<void>
   listMemories(): Promise<MemoryRecord[]>
+  generateReflection(query: string): Promise<ReflectionResponse>
   listServices(): Promise<ServiceEntity[]>
   getAnalyticsSummary(): Promise<AnalyticsSummary>
   listIntegrationHealth(): Promise<IntegrationHealth[]>

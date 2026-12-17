@@ -28,6 +28,8 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Input, Select, Textarea } from '@/components/ui/input'
 import { ErrorState, PageLoadingSkeleton } from '@/components/ui/states'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
+import { API_CONFIG } from '@/config/env'
+import { useAuth } from '@/contexts/useAuth'
 import { useIncidentIQMutations, useIncidentIQState } from '@/hooks/useIncidentIQData'
 import { formatDateTime, formatDurationMinutes } from '@/lib/utils'
 import type { IncidentStatus } from '@/types/incident'
@@ -35,6 +37,7 @@ import type { IncidentStatus } from '@/types/incident'
 export function IncidentDetailPage() {
   const { id } = useParams<{ id: string }>()
   const navigate = useNavigate()
+  const { canOperate } = useAuth()
   const { data: state, isLoading } = useIncidentIQState()
   const { updateIncident, addNote, toggleStep, resolveIncident } = useIncidentIQMutations()
 
@@ -308,7 +311,13 @@ export function IncidentDetailPage() {
                       placeholder="Add triage note..."
                       className="text-xs"
                     />
-                    <Button size="sm" variant="outline" onClick={handleAddNote} aria-label="Send note">
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      disabled={!canOperate || addNote.isPending}
+                      onClick={handleAddNote}
+                      aria-label="Send note"
+                    >
                       <Send className="h-3.5 w-3.5" />
                     </Button>
                   </div>
@@ -467,7 +476,13 @@ export function IncidentDetailPage() {
                       Source Incident: {mem.incidentId} · {mem.relevanceExampleLabel}
                     </CardDescription>
                   </div>
-                  <SimulatedBadge label="Simulated Local Memory" />
+                  <SimulatedBadge
+                    label={
+                      API_CONFIG.useLiveBackend
+                        ? 'Synthetic Incident Evidence'
+                        : 'Simulated Local Memory'
+                    }
+                  />
                 </CardHeader>
                 <CardContent className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
                   <div className="space-y-1">
@@ -568,7 +583,9 @@ export function IncidentDetailPage() {
                 <CardHeader>
                   <CardTitle>Recommended Resolution Steps</CardTitle>
                   <CardDescription>
-                    Check off simulated actions verified by the operator
+                    {API_CONFIG.useLiveBackend
+                      ? 'Check off actions verified by the operator'
+                      : 'Check off simulated actions verified by the operator'}
                   </CardDescription>
                 </CardHeader>
                 <CardContent className="space-y-2.5">
@@ -654,7 +671,11 @@ export function IncidentDetailPage() {
                         checked={retainToMemory}
                         onChange={(e) => setRetainToMemory(e.target.checked)}
                       />
-                      <span>Retain verified outcome to Memory (Simulated)</span>
+                      <span>
+                        {API_CONFIG.useLiveBackend
+                          ? 'Retain verified outcome to Hindsight Cloud'
+                          : 'Retain verified outcome to Memory (Simulated)'}
+                      </span>
                     </label>
                     <label className="inline-flex items-center gap-2 cursor-pointer">
                       <input
@@ -666,7 +687,10 @@ export function IncidentDetailPage() {
                     </label>
                   </div>
                   <div className="flex justify-end">
-                    <Button onClick={handleResolveSubmit} disabled={resolveIncident.isPending}>
+                    <Button
+                      onClick={handleResolveSubmit}
+                      disabled={!canOperate || resolveIncident.isPending}
+                    >
                       <CheckCircle2 className="h-4 w-4" /> Confirm Verified Resolution
                     </Button>
                   </div>

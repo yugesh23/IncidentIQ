@@ -11,6 +11,7 @@ import {
   RotateCcw,
   Save,
   Settings as SettingsIcon,
+  ShieldCheck,
   Sliders,
 } from 'lucide-react'
 import { toast } from 'sonner'
@@ -29,8 +30,14 @@ import {
 import { Input, Select } from '@/components/ui/input'
 import { PageLoadingSkeleton } from '@/components/ui/states'
 import { Switch } from '@/components/ui/switch'
-import { useIncidentIQMutations, useIncidentIQState } from '@/hooks/useIncidentIQData'
-import type { IntegrationConnectionState } from '@/types/incident'
+import { API_CONFIG } from '@/config/env'
+import { useAuth } from '@/contexts/useAuth'
+import {
+  useAdminUsers,
+  useIncidentIQMutations,
+  useIncidentIQState,
+} from '@/hooks/useIncidentIQData'
+import type { IntegrationConnectionState, UserRole } from '@/types/incident'
 
 function connectionBadgeVariant(status: IntegrationConnectionState) {
   if (status === 'Connected') return 'success'
@@ -40,6 +47,7 @@ function connectionBadgeVariant(status: IntegrationConnectionState) {
 }
 
 export function IntegrationsPage() {
+  const { isAdmin } = useAuth()
   const { data: state, isLoading } = useIncidentIQState()
   const { toggleIntegration } = useIncidentIQMutations()
 
@@ -82,9 +90,17 @@ export function IntegrationsPage() {
                 <Button
                   variant="outline"
                   size="sm"
-                  onClick={() => {
-                    toggleIntegration.mutate(item.id)
-                    toast.info(`${item.name}: ${item.status}. Deploy FastAPI backend to connect.`)
+                  disabled={!isAdmin || toggleIntegration.isPending}
+                  title={isAdmin ? undefined : 'Administrator role required to run health checks'}
+                  onClick={async () => {
+                    try {
+                      const updated = await toggleIntegration.mutateAsync(item.id)
+                      toast.info(`${updated.name}: ${updated.status} — ${updated.readinessNote}`)
+                    } catch (err) {
+                      toast.error(
+                        err instanceof Error ? err.message : `Failed to check ${item.name}`,
+                      )
+                    }
                   }}
                 >
                   Check Health
@@ -99,8 +115,10 @@ export function IntegrationsPage() {
 }
 
 export function SettingsPage() {
+  const { user: currentUser, isAdmin } = useAuth()
   const { data: state, isLoading } = useIncidentIQState()
-  const { updateSettings, resetDemo } = useIncidentIQMutations()
+  const { data: adminUsers } = useAdminUsers()
+  const { updateSettings, resetDemo, updateUserRole } = useIncidentIQMutations()
 
   const [workspaceDraft, setWorkspaceDraft] = useState<string | null>(null)
   const [responderDraft, setResponderDraft] = useState<string | null>(null)
@@ -150,6 +168,17 @@ export function SettingsPage() {
         description="Configure workspace identity, appearance, notifications, memory verification governance, and backend integration readiness."
       />
 
+      {!isAdmin && (
+        <div className="rounded-[8px] border border-[#DDE5E0] bg-white px-4 py-3 text-xs text-[#566760] flex items-center gap-2">
+          <Lock className="h-4 w-4 text-[#356859] shrink-0" />
+          <span>
+            Workspace configuration, user role management, and demo resets require{' '}
+            <strong className="text-[#182824]">Admin</strong> permissions. Current role:{' '}
+            <strong className="text-[#182824]">{currentUser?.role ?? 'Viewer'}</strong>.
+          </span>
+        </div>
+      )}
+
       {/* 1. General */}
       <Card>
         <CardHeader>
@@ -178,7 +207,7 @@ export function SettingsPage() {
             </div>
           </div>
           <div className="flex justify-end">
-            <Button size="sm" onClick={handleSaveGeneral}>
+            <Button size="sm" onClick={handleSaveGeneral} disabled={!isAdmin || updateSettings.isPending}>
               <Save className="h-3.5 w-3.5" /> Save General
             </Button>
           </div>
@@ -203,6 +232,7 @@ export function SettingsPage() {
             </div>
             <Switch
               checked={state.settings.compactDensity}
+              disabled={!isAdmin}
               onCheckedChange={(checked) => updateSettings.mutate({ compactDensity: checked })}
             />
           </div>
@@ -215,6 +245,7 @@ export function SettingsPage() {
             </div>
             <Switch
               checked={state.settings.sidebarCollapsed}
+              disabled={!isAdmin}
               onCheckedChange={(checked) => updateSettings.mutate({ sidebarCollapsed: checked })}
             />
           </div>
@@ -241,6 +272,7 @@ export function SettingsPage() {
             </div>
             <Switch
               checked={state.settings.notifyOnP1}
+              disabled={!isAdmin}
               onCheckedChange={(checked) => updateSettings.mutate({ notifyOnP1: checked })}
             />
           </div>
@@ -255,6 +287,7 @@ export function SettingsPage() {
             </div>
             <Switch
               checked={state.settings.notifyOnMemoryRetain}
+              disabled={!isAdmin}
               onCheckedChange={(checked) =>
                 updateSettings.mutate({ notifyOnMemoryRetain: checked })
               }
@@ -285,6 +318,7 @@ export function SettingsPage() {
             </div>
             <Switch
               checked={state.settings.autoRecallEnabled}
+              disabled={!isAdmin}
               onCheckedChange={(checked) => updateSettings.mutate({ autoRecallEnabled: checked })}
             />
           </div>
@@ -305,6 +339,7 @@ export function SettingsPage() {
             <label className="font-medium text-xs text-[#182824]">Retention Policy</label>
             <Select
               value={state.settings.memoryRetentionPolicy}
+              disabled={!isAdmin}
               onChange={(e) =>
                 updateSettings.mutate({
                   memoryRetentionPolicy: e.target.value as
@@ -328,7 +363,9 @@ export function SettingsPage() {
             <Plug className="h-4 w-4 text-[#356859]" /> Integrations
           </CardTitle>
           <CardDescription>
-            Providers are currently running in offline simulated demo mode
+            {API_CONFIG.useLiveBackend
+              ? 'Connected to FastAPI backend; live provider status reflects backend health checks'
+              : 'Providers are currently running in offline simulated demo mode'}
           </CardDescription>
         </CardHeader>
         <CardContent className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
@@ -383,6 +420,7 @@ export function SettingsPage() {
             </div>
             <Switch
               checked={state.settings.langGraphOrchestrationPlaceholder}
+              disabled={!isAdmin}
               onCheckedChange={(checked) =>
                 updateSettings.mutate({ langGraphOrchestrationPlaceholder: checked })
               }
@@ -390,15 +428,65 @@ export function SettingsPage() {
           </div>
 
           <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#EEF2EF] pt-4">
-            <Button variant="destructive" size="sm" onClick={() => setResetOpen(true)}>
+            <Button
+              variant="destructive"
+              size="sm"
+              disabled={!isAdmin}
+              onClick={() => setResetOpen(true)}
+            >
               <RotateCcw className="h-3.5 w-3.5" /> Reset Demo Data
             </Button>
-            <Button size="sm" onClick={handleSaveAdvanced}>
+            <Button size="sm" onClick={handleSaveAdvanced} disabled={!isAdmin}>
               <Save className="h-3.5 w-3.5" /> Save Advanced Endpoints
             </Button>
           </div>
         </CardContent>
       </Card>
+
+      {isAdmin && adminUsers && (
+        <Card>
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2">
+              <ShieldCheck className="h-4 w-4 text-[#356859]" /> User Access &amp; Roles
+            </CardTitle>
+            <CardDescription>
+              Administrator-only RBAC management. Public sign-ups default to Viewer.
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-2.5 text-xs">
+            {adminUsers.map((u) => (
+              <div
+                key={u.id}
+                className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 rounded-[8px] border border-[#DDE5E0] bg-[#F6F8F7] px-3 py-2"
+              >
+                <div className="min-w-0">
+                  <div className="font-semibold text-[#182824] truncate">{u.fullName}</div>
+                  <div className="font-mono text-[11px] text-[#566760] truncate">{u.email}</div>
+                </div>
+                <Select
+                  aria-label={`Role for ${u.email}`}
+                  value={u.role}
+                  disabled={u.id === currentUser?.id || updateUserRole.isPending}
+                  onChange={async (e) => {
+                    const nextRole = e.target.value as UserRole
+                    try {
+                      await updateUserRole.mutateAsync({ userId: u.id, role: nextRole })
+                      toast.success(`Updated ${u.email} role to ${nextRole}`)
+                    } catch (err) {
+                      toast.error(err instanceof Error ? err.message : 'Unable to update role')
+                    }
+                  }}
+                  className="w-36 h-8 text-xs bg-white"
+                >
+                  <option value="Viewer">Viewer</option>
+                  <option value="Responder">Responder</option>
+                  <option value="Admin">Admin</option>
+                </Select>
+              </div>
+            ))}
+          </CardContent>
+        </Card>
+      )}
 
       <Dialog open={resetOpen} onOpenChange={setResetOpen}>
         <DialogContent>

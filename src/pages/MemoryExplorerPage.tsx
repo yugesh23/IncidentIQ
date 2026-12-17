@@ -1,21 +1,30 @@
 import { useMemo, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import {
+  AlertTriangle,
   ArrowRight,
   BookOpen,
   BrainCircuit,
+  Check,
   CheckCircle2,
+  Cloud,
   CloudOff,
+  Copy,
   Database,
   GitBranch,
+  Loader2,
   Plus,
+  RefreshCw,
   Search,
   ShieldCheck,
   Sparkles,
 } from 'lucide-react'
 import { toast } from 'sonner'
+import { MarkdownRenderer } from '@/components/shared/MarkdownRenderer'
 import { PageHeader } from '@/components/shared/PageHeader'
 import { SimulatedBadge } from '@/components/shared/StatusBadges'
+import { API_CONFIG } from '@/config/env'
+import { useAuth } from '@/contexts/useAuth'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
@@ -33,9 +42,13 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { useIncidentIQMutations, useIncidentIQState } from '@/hooks/useIncidentIQData'
 import { formatDateTime } from '@/lib/utils'
 
+const DEFAULT_REFLECTION_QUERY =
+  'Identify recurring incident patterns, successful resolutions, failed attempts and preventive recommendations.'
+
 export function MemoryExplorerPage() {
+  const { canOperate } = useAuth()
   const { data: state, isLoading, isError, refetch } = useIncidentIQState()
-  const { resolveIncident } = useIncidentIQMutations()
+  const { resolveIncident, generateReflection } = useIncidentIQMutations()
   const [searchParams] = useSearchParams()
   const highlightId = searchParams.get('highlight')
 
@@ -45,6 +58,8 @@ export function MemoryExplorerPage() {
     'ALL',
   )
   const [selectedMemoryId, setSelectedMemoryId] = useState<string | null>(highlightId)
+  const [reflectionQuery, setReflectionQuery] = useState(DEFAULT_REFLECTION_QUERY)
+  const [copiedReflection, setCopiedReflection] = useState(false)
 
   const [retainOpen, setRetainOpen] = useState(false)
   const [retainIncidentId, setRetainIncidentId] = useState('')
@@ -159,7 +174,8 @@ export function MemoryExplorerPage() {
                 setRetainIncidentId(activeIncidentsForRetain[0]?.id ?? '')
                 setRetainOpen(true)
               }}
-              disabled={activeIncidentsForRetain.length === 0}
+              disabled={!canOperate || activeIncidentsForRetain.length === 0}
+              title={canOperate ? undefined : 'Responder or Admin role required'}
             >
               <Plus className="h-3.5 w-3.5" /> Verify &amp; Retain Memory
             </Button>
@@ -189,19 +205,36 @@ export function MemoryExplorerPage() {
 
         <Card className="lg:col-span-8">
           <CardContent className="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
-            <div className="space-y-1.5">
-              <div className="flex items-center gap-2 flex-wrap">
-                <Badge variant="default">Simulated Local Memory (Active)</Badge>
-                <Badge variant="critical" className="gap-1">
-                  <CloudOff className="h-3 w-3" /> Hindsight Cloud: Disconnected
-                </Badge>
-                <Badge variant="warning">Groq / FastAPI: Disconnected</Badge>
+            {API_CONFIG.useLiveBackend ? (
+              <div className="space-y-1.5">
+                <div className="flex items-center gap-2 flex-wrap">
+                  <Badge variant="default" className="gap-1">
+                    <Cloud className="h-3 w-3" /> Live Backend Mode ({API_CONFIG.baseUrl})
+                  </Badge>
+                  <Badge variant="info">Hindsight Cloud Reflect Ready</Badge>
+                </div>
+                <p className="text-[#566760]">
+                  Connected to the FastAPI backend for live Hindsight Reflect synthesis. Any
+                  incident records marked as synthetic remain labeled separately from Hindsight
+                  Cloud outputs.
+                </p>
               </div>
-              <p className="text-[#566760]">
-                Memory Retain, Recall, and Reflect are currently simulated via browser
-                localStorage. Live Hindsight Cloud sync activates once connected behind FastAPI.
-              </p>
-            </div>
+            ) : (
+              <div className="space-y-1.5">
+                <div className="flex items-center gap-2 flex-wrap">
+                  <Badge variant="default">Simulated Local Memory (Active)</Badge>
+                  <Badge variant="critical" className="gap-1">
+                    <CloudOff className="h-3 w-3" /> Hindsight Cloud: Disconnected
+                  </Badge>
+                  <Badge variant="warning">Groq / FastAPI: Disconnected</Badge>
+                </div>
+                <p className="text-[#566760]">
+                  Memory Retain, Recall, and Reflect are currently simulated via browser
+                  localStorage. Live Hindsight Cloud sync activates when{' '}
+                  <code className="font-mono">VITE_USE_LIVE_API=true</code> is enabled with FastAPI.
+                </p>
+              </div>
+            )}
             <Link
               to="/app/integrations"
               className="text-xs font-medium text-[#356859] hover:underline shrink-0"
@@ -319,7 +352,15 @@ export function MemoryExplorerPage() {
                           </span>
                           <Badge variant="success">Verified Retention</Badge>
                         </div>
-                        <SimulatedBadge label="Simulated Local Memory" />
+                        <SimulatedBadge
+                          label={
+                            API_CONFIG.useLiveBackend
+                              ? selectedMemory.isSimulated
+                                ? 'Synthetic Incident Evidence'
+                                : 'Verified Memory'
+                              : 'Simulated Local Memory'
+                          }
+                        />
                       </div>
                       <CardTitle className="text-base mt-1">{selectedMemory.title}</CardTitle>
                       <CardDescription>
@@ -575,36 +616,201 @@ export function MemoryExplorerPage() {
           )}
         </TabsContent>
 
-        <TabsContent value="lessons" className="space-y-4">
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            {state.reflectPatterns.map((pat) => (
-              <Card key={pat.id}>
-                <CardHeader>
-                  <div className="flex items-center justify-between">
-                    <span className="font-mono text-xs font-semibold text-[#0369A1]">
-                      {pat.id} · {pat.occurrences} occurrences
-                    </span>
-                    <SimulatedBadge label="Reflect Synthesis" />
+        <TabsContent value="lessons" className="space-y-6">
+          {/* Historical Intelligence (Hindsight Reflect) */}
+          <Card className="border-[#C6DDD1]">
+            <CardHeader>
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <div>
+                  <CardTitle className="flex items-center gap-2 text-base">
+                    <Sparkles className="h-4 w-4 text-[#356859]" />
+                    Historical Intelligence (Hindsight Reflect)
+                  </CardTitle>
+                  <CardDescription>
+                    Query {API_CONFIG.useLiveBackend ? 'Hindsight Cloud' : 'local simulated memory'}{' '}
+                    on demand to synthesize recurring patterns, fixes, and failed attempts. Results
+                    are ephemeral and not persisted as stored memory records.
+                  </CardDescription>
+                </div>
+                <Badge variant={API_CONFIG.useLiveBackend ? 'info' : 'simulated'}>
+                  {API_CONFIG.useLiveBackend
+                    ? 'Live Hindsight Cloud Endpoint'
+                    : 'Simulated Local Reflect'}
+                </Badge>
+              </div>
+            </CardHeader>
+            <CardContent className="space-y-4 text-xs">
+              <div className="space-y-2">
+                <div className="flex items-center justify-between">
+                  <label htmlFor="reflect-query-input" className="font-medium text-[#182824]">
+                    Reflection Query
+                  </label>
+                  <button
+                    type="button"
+                    onClick={() => setReflectionQuery(DEFAULT_REFLECTION_QUERY)}
+                    className="text-[11px] text-[#356859] hover:underline cursor-pointer"
+                  >
+                    Reset default query
+                  </button>
+                </div>
+                <Textarea
+                  id="reflect-query-input"
+                  value={reflectionQuery}
+                  onChange={(e) => setReflectionQuery(e.target.value)}
+                  placeholder="Ask Hindsight Reflect to synthesize patterns across verified incident history..."
+                  className="min-h-[72px] text-xs"
+                  disabled={generateReflection.isPending}
+                />
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="text-[11px] text-[#566760]">
+                    {API_CONFIG.useLiveBackend
+                      ? 'Timeout extended to 100s for live Hindsight Cloud reflection synthesis.'
+                      : 'Running locally on synthetic workspace memories (no external network call).'}
+                  </span>
+                  <Button
+                    size="sm"
+                    disabled={!canOperate || generateReflection.isPending || !reflectionQuery.trim()}
+                    title={canOperate ? undefined : 'Responder or Admin role required'}
+                    onClick={() => {
+                      setCopiedReflection(false)
+                      generateReflection.mutate(reflectionQuery)
+                    }}
+                  >
+                    {generateReflection.isPending ? (
+                      <>
+                        <Loader2 className="h-3.5 w-3.5 animate-spin" /> Generating Reflection...
+                      </>
+                    ) : (
+                      <>
+                        <Sparkles className="h-3.5 w-3.5" /> Generate Reflection
+                      </>
+                    )}
+                  </Button>
+                </div>
+              </div>
+
+              {generateReflection.isError && (
+                <div
+                  role="alert"
+                  className="rounded-[8px] border border-[#FECACA] bg-[#FEF2F2] p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-[#B91C1C]"
+                >
+                  <div className="flex items-start gap-2">
+                    <AlertTriangle className="h-4 w-4 shrink-0 mt-0.5" />
+                    <div>
+                      <div className="font-semibold">Reflection Request Failed</div>
+                      <p className="text-[#991B1B] mt-0.5">
+                        {generateReflection.error instanceof Error
+                          ? generateReflection.error.message
+                          : 'Unable to complete Hindsight reflection request.'}
+                      </p>
+                    </div>
                   </div>
-                  <CardTitle className="text-sm mt-1">{pat.patternTitle}</CardTitle>
-                  <CardDescription className="font-mono">{pat.serviceName}</CardDescription>
-                </CardHeader>
-                <CardContent className="space-y-3 text-xs">
-                  <p className="text-[#566760] leading-relaxed">{pat.summary}</p>
-                  <div>
-                    <div className="font-semibold text-[#182824] mb-1">Recurring Signals</div>
-                    <ul className="space-y-1 text-[#566760]">
-                      {pat.recurringSignals.map((sig, i) => (
-                        <li key={i}>• {sig}</li>
-                      ))}
-                    </ul>
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    onClick={() => generateReflection.mutate(reflectionQuery)}
+                    className="shrink-0 border-[#FECACA] bg-white text-[#B91C1C] hover:bg-[#FEF2F2]"
+                  >
+                    <RefreshCw className="h-3.5 w-3.5" /> Retry
+                  </Button>
+                </div>
+              )}
+
+              {generateReflection.data && (
+                <div className="rounded-[10px] border border-[#DDE5E0] bg-[#F6F8F7] p-4 space-y-3">
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-[#DDE5E0] pb-3">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <Badge variant={generateReflection.data.isSimulated ? 'simulated' : 'default'}>
+                        {generateReflection.data.isSimulated
+                          ? 'Simulated Local Reflection'
+                          : 'Hindsight Cloud Processing'}
+                      </Badge>
+                      <span className="text-[11px] text-[#566760]">
+                        Provider:{' '}
+                        <strong className="text-[#182824]">
+                          {generateReflection.data.provider}
+                        </strong>
+                      </span>
+                      <span className="text-[11px] text-[#566760]">
+                        · Generated: {formatDateTime(generateReflection.data.generatedAt)}
+                      </span>
+                      <span className="font-mono text-[11px] text-[#566760]">
+                        · {generateReflection.data.durationMs} ms
+                      </span>
+                    </div>
+
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      onClick={async () => {
+                        try {
+                          await navigator.clipboard.writeText(generateReflection.data.reflection)
+                          setCopiedReflection(true)
+                          toast.success('Reflection copied to clipboard.')
+                          setTimeout(() => setCopiedReflection(false), 2000)
+                        } catch {
+                          toast.error('Clipboard permission unavailable.')
+                        }
+                      }}
+                    >
+                      {copiedReflection ? (
+                        <>
+                          <Check className="h-3.5 w-3.5 text-[#15803D]" /> Copied
+                        </>
+                      ) : (
+                        <>
+                          <Copy className="h-3.5 w-3.5" /> Copy Reflection
+                        </>
+                      )}
+                    </Button>
                   </div>
-                  <div className="rounded-[8px] bg-[#E3EFE9] border border-[#C6DDD1] p-2.5 text-[#356859]">
-                    <strong>Prevention Guardrail:</strong> {pat.recommendedPrevention}
+
+                  <div className="rounded-[8px] border border-[#DDE5E0] bg-white p-4">
+                    <MarkdownRenderer content={generateReflection.data.reflection} />
                   </div>
-                </CardContent>
-              </Card>
-            ))}
+                </div>
+              )}
+            </CardContent>
+          </Card>
+
+          {/* Local Seeded / Synthetic Pattern Evidence */}
+          <div className="space-y-3">
+            <div className="flex items-center justify-between flex-wrap gap-2">
+              <h3 className="font-display text-sm font-semibold text-[#182824]">
+                Recurring Operational Patterns (Synthetic Incident Evidence)
+              </h3>
+              <SimulatedBadge label="Synthetic Incident Evidence" />
+            </div>
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              {state.reflectPatterns.map((pat) => (
+                <Card key={pat.id}>
+                  <CardHeader>
+                    <div className="flex items-center justify-between">
+                      <span className="font-mono text-xs font-semibold text-[#0369A1]">
+                        {pat.id} · {pat.occurrences} occurrences
+                      </span>
+                      <SimulatedBadge label="Synthetic Evidence" />
+                    </div>
+                    <CardTitle className="text-sm mt-1">{pat.patternTitle}</CardTitle>
+                    <CardDescription className="font-mono">{pat.serviceName}</CardDescription>
+                  </CardHeader>
+                  <CardContent className="space-y-3 text-xs">
+                    <p className="text-[#566760] leading-relaxed">{pat.summary}</p>
+                    <div>
+                      <div className="font-semibold text-[#182824] mb-1">Recurring Signals</div>
+                      <ul className="space-y-1 text-[#566760]">
+                        {pat.recurringSignals.map((sig, i) => (
+                          <li key={i}>• {sig}</li>
+                        ))}
+                      </ul>
+                    </div>
+                    <div className="rounded-[8px] bg-[#E3EFE9] border border-[#C6DDD1] p-2.5 text-[#356859]">
+                      <strong>Prevention Guardrail:</strong> {pat.recommendedPrevention}
+                    </div>
+                  </CardContent>
+                </Card>
+              ))}
+            </div>
           </div>
         </TabsContent>
 

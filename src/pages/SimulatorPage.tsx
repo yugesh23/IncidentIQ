@@ -37,9 +37,11 @@ import {
 } from '@/components/ui/dialog'
 import { Switch } from '@/components/ui/switch'
 import { SIMULATOR_SCENARIOS } from '@/data/simulatorData'
+import { useAuth } from '@/contexts/useAuth'
 import { useIncidentIQMutations, useIncidentIQState } from '@/hooks/useIncidentIQData'
 
 export function SimulatorPage() {
+  const { canOperate, isAdmin } = useAuth()
   const { data: state } = useIncidentIQState()
   const { triggerScenario, recordAttempt, resolveIncident, resetDemo } =
     useIncidentIQMutations()
@@ -96,13 +98,17 @@ export function SimulatorPage() {
   }, [scenario.metrics, appliedActionOutcome])
 
   const handleTrigger = async () => {
-    const created = await triggerScenario.mutateAsync({
-      scenarioId: scenario.id,
-      useVariantSymptoms,
-    })
-    setActiveSimulatedIncidentId(created.id)
-    setAppliedActionOutcome(null)
-    toast.success(`Triggered simulated incident ${created.id}`)
+    try {
+      const created = await triggerScenario.mutateAsync({
+        scenarioId: scenario.id,
+        useVariantSymptoms,
+      })
+      setActiveSimulatedIncidentId(created.id)
+      setAppliedActionOutcome(null)
+      toast.success(`Triggered simulated incident ${created.id}`)
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : 'Failed to trigger simulated incident.')
+    }
   }
 
   const handleApplyAction = async (action: (typeof scenario.resolutionActions)[number]) => {
@@ -129,23 +135,27 @@ export function SimulatorPage() {
 
   const handleConfirmRecovery = async (retainToMemory: boolean, generatePostmortem: boolean) => {
     if (!activeIncident) return
-    const res = await resolveIncident.mutateAsync({
-      incidentId: activeIncident.id,
-      confirmedRootCause: scenario.potentialRootCause,
-      resolutionNotes:
-        appliedActionOutcome?.isEffective
-          ? `Applied "${appliedActionOutcome.label}". ${appliedActionOutcome.effect}`
-          : 'Verified recovery after applying effective mitigation.',
-      successfulActions: appliedActionOutcome?.isEffective ? [appliedActionOutcome.label] : [],
-      failedAttempts: activeIncident.failedAttempts,
-      retainToMemory,
-      generatePostmortem,
-    })
-    toast.success(
-      res.createdMemory
-        ? `Recovery confirmed & retained as ${res.createdMemory.id}`
-        : 'Recovery confirmed.',
-    )
+    try {
+      const res = await resolveIncident.mutateAsync({
+        incidentId: activeIncident.id,
+        confirmedRootCause: scenario.potentialRootCause,
+        resolutionNotes:
+          appliedActionOutcome?.isEffective
+            ? `Applied "${appliedActionOutcome.label}". ${appliedActionOutcome.effect}`
+            : 'Verified recovery after applying effective mitigation.',
+        successfulActions: appliedActionOutcome?.isEffective ? [appliedActionOutcome.label] : [],
+        failedAttempts: activeIncident.failedAttempts,
+        retainToMemory,
+        generatePostmortem,
+      })
+      toast.success(
+        res.createdMemory
+          ? `Recovery confirmed & retained as ${res.createdMemory.id}`
+          : 'Recovery confirmed.',
+      )
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : 'Failed to confirm simulated recovery.')
+    }
   }
 
   const handleResetDemo = async () => {
@@ -166,7 +176,12 @@ export function SimulatorPage() {
         actions={
           <div className="flex items-center gap-2 flex-wrap">
             <DemoLabNav />
-            <Button variant="outline" size="sm" onClick={() => setResetConfirmOpen(true)}>
+            <Button
+              variant="outline"
+              size="sm"
+              disabled={!isAdmin}
+              onClick={() => setResetConfirmOpen(true)}
+            >
               <RotateCcw className="h-3.5 w-3.5" /> Reset
             </Button>
           </div>
@@ -237,7 +252,7 @@ export function SimulatorPage() {
                   <Button
                     size="sm"
                     onClick={handleTrigger}
-                    disabled={triggerScenario.isPending}
+                    disabled={!canOperate || triggerScenario.isPending}
                   >
                     <Play className="h-3.5 w-3.5" /> Trigger Incident
                   </Button>

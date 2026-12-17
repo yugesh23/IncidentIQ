@@ -1,6 +1,7 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
+from auth import router as auth_router
 from incidents import router as incidents_router
 from workflow import router as workflow_router
 from workspace import router as workspace_router
@@ -36,6 +37,9 @@ app.add_middleware(
 # ==========================================
 # REGISTER API ROUTERS
 # ==========================================
+
+# Authentication and RBAC user management
+app.include_router(auth_router)
 
 # Incident CRUD and AI investigations
 app.include_router(incidents_router)

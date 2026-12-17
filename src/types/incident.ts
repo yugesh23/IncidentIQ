@@ -75,6 +75,12 @@ export interface Recommendation {
 
 export type ResolutionStep = Recommendation
 
+export interface RecalledMemoryItem {
+  memoryId: string
+  sourceIncidentId?: string
+  text: string
+}
+
 export interface Investigation {
   incidentId: string
   stage: 1 | 2 | 3 | 4
@@ -109,15 +115,24 @@ export interface Incident {
   diagnosticChecks: string[]
   recommendedSteps: Recommendation[]
   relatedMemoryIds: string[]
+  usedMemoryIds?: string[]
+  recalledMemories?: RecalledMemoryItem[]
+  memoryInfluence?: string
+  plainLanguageSummary?: string
   responderNotes: string[]
   resolutionNotes: string
   confirmedRootCause: string
   failedAttempts: string[]
+  successfulActions?: string[]
   memoryRetained: boolean
   memoryAssisted: boolean
   investigationRunCount?: number
   investigationMemoryEnabled?: boolean
+  investigationDurationMs?: number | null
+  memoryRecallDurationMs?: number
+  aiReasoningDurationMs?: number
   scenarioId?: string
+  isSimulated?: boolean
 }
 
 export interface MemoryRecord {
@@ -284,6 +299,49 @@ export interface AppSettings {
   notifyOnMemoryRetain: boolean
   compactDensity: boolean
   sidebarCollapsed: boolean
+}
+
+export type UserRole = 'Admin' | 'Responder' | 'Viewer'
+
+export interface AuthUser {
+  id: string
+  email: string
+  fullName: string
+  role: UserRole
+  isActive: boolean
+  createdAt: string
+}
+
+export interface AuthTokenResponse {
+  accessToken: string
+  tokenType: string
+  expiresInSeconds: number
+  user: AuthUser
+}
+
+export interface LoginInput {
+  email: string
+  password: string
+}
+
+export interface RegisterInput {
+  email: string
+  fullName: string
+  password: string
+}
+
+export interface ReflectionRequest {
+  query: string
+}
+
+export interface ReflectionResponse {
+  status: string
+  provider: string
+  query: string
+  reflection: string
+  generatedAt: string
+  durationMs: number
+  isSimulated: boolean
 }
 
 export interface DemoLabState {

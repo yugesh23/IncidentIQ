@@ -33,6 +33,7 @@ import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Select } from '@/components/ui/input'
 import { EmptyState, ErrorState, PageLoadingSkeleton } from '@/components/ui/states'
+import { API_CONFIG } from '@/config/env'
 import { useIncidentIQState } from '@/hooks/useIncidentIQData'
 import { formatDurationMinutes, formatRelativeTime } from '@/lib/utils'
 import { computeDashboardMetrics } from '@/services/api'
@@ -116,7 +117,11 @@ export function DashboardPage() {
   if (isError || !state) {
     return (
       <ErrorState
-        description="Could not load Command Center metrics from workspace storage."
+        description={
+          API_CONFIG.useLiveBackend
+            ? 'Could not load Command Center metrics from the FastAPI backend.'
+            : 'Could not load Command Center metrics from workspace storage.'
+        }
         action={
           <Button variant="outline" size="sm" onClick={() => refetch()}>
             Retry
@@ -291,7 +296,11 @@ export function DashboardPage() {
             <div>
               <div className="flex items-center gap-2">
                 <CardTitle>Service Latency &amp; Error Rate Trend</CardTitle>
-                <SimulatedBadge label="Simulated Telemetry" />
+                <SimulatedBadge
+                  label={
+                    API_CONFIG.useLiveBackend ? 'Synthetic Telemetry' : 'Simulated Telemetry'
+                  }
+                />
               </div>
               <CardDescription>
                 {recommendedIncident

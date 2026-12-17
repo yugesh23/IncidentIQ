@@ -9,6 +9,7 @@ import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Input, Select, Textarea } from '@/components/ui/input'
 import { EmptyState, ErrorState, PageLoadingSkeleton } from '@/components/ui/states'
+import { useAuth } from '@/contexts/useAuth'
 import { useIncidentIQMutations, useIncidentIQState } from '@/hooks/useIncidentIQData'
 import { formatDateTime } from '@/lib/utils'
 
@@ -78,6 +79,7 @@ export function ReportsPage() {
 
 export function ReportDetailPage() {
   const { id } = useParams<{ id: string }>()
+  const { canOperate } = useAuth()
   const { data: state, isLoading } = useIncidentIQState()
   const { updateReportAction, updatePostmortem } = useIncidentIQMutations()
 
@@ -193,11 +195,11 @@ export function ReportDetailPage() {
         actions={
           <>
             {!editing ? (
-              <Button variant="outline" size="sm" onClick={startEditing}>
+              <Button variant="outline" size="sm" disabled={!canOperate} onClick={startEditing}>
                 <Edit3 className="h-3.5 w-3.5" /> Edit Report
               </Button>
             ) : (
-              <Button size="sm" onClick={saveEdits} disabled={updatePostmortem.isPending}>
+              <Button size="sm" onClick={saveEdits} disabled={!canOperate || updatePostmortem.isPending}>
                 <Save className="h-3.5 w-3.5" /> Save Changes
               </Button>
             )}
@@ -322,6 +324,7 @@ export function ReportDetailPage() {
               <Select
                 aria-label={`Status for ${item.task}`}
                 value={item.status}
+                disabled={!canOperate}
                 onChange={(e) => {
                   updateReportAction.mutate({
                     reportId: report.id,

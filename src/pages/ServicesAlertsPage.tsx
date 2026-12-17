@@ -10,6 +10,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Select } from '@/components/ui/input'
 import { EmptyState, ErrorState, PageLoadingSkeleton } from '@/components/ui/states'
 import { Switch } from '@/components/ui/switch'
+import { useAuth } from '@/contexts/useAuth'
 import { useIncidentIQMutations, useIncidentIQState } from '@/hooks/useIncidentIQData'
 import { formatRelativeTime } from '@/lib/utils'
 import type { ServiceHealth } from '@/types/incident'
@@ -396,6 +397,7 @@ export function ServicesPage() {
 }
 
 export function AlertsPage() {
+  const { canOperate } = useAuth()
   const { data: state, isLoading } = useIncidentIQState()
   const { updateAlertStatus } = useIncidentIQMutations()
   const [statusFilter, setStatusFilter] = useState('ALL')
@@ -502,6 +504,7 @@ export function AlertsPage() {
                         <Button
                           variant="secondary"
                           size="sm"
+                          disabled={!canOperate}
                           onClick={() => {
                             updateAlertStatus.mutate({
                               alertId: alert.id,
@@ -517,6 +520,7 @@ export function AlertsPage() {
                         <Button
                           variant="ghost"
                           size="sm"
+                          disabled={!canOperate}
                           onClick={() => {
                             updateAlertStatus.mutate({
                               alertId: alert.id,
@@ -576,6 +580,7 @@ export function AlertsPage() {
                     <Button
                       variant="secondary"
                       size="sm"
+                      disabled={!canOperate}
                       onClick={() => {
                         updateAlertStatus.mutate({
                           alertId: alert.id,

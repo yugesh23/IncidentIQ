@@ -27,6 +27,7 @@ import {
 import { Drawer, DrawerContent } from '@/components/ui/drawer'
 import { Input, Select, Textarea } from '@/components/ui/input'
 import { EmptyState, ErrorState, PageLoadingSkeleton } from '@/components/ui/states'
+import { useAuth } from '@/contexts/useAuth'
 import { useIncidentIQMutations, useIncidentIQState } from '@/hooks/useIncidentIQData'
 import { formatRelativeTime } from '@/lib/utils'
 import type { Incident, IncidentSeverity, IncidentStatus } from '@/types/incident'
@@ -34,6 +35,7 @@ import type { Incident, IncidentSeverity, IncidentStatus } from '@/types/inciden
 const PAGE_SIZE = 8
 
 export function IncidentsPage() {
+  const { canOperate, isAdmin } = useAuth()
   const { data: state, isLoading, isError, refetch } = useIncidentIQState()
   const { updateIncident, deleteIncident } = useIncidentIQMutations()
   const navigate = useNavigate()
@@ -389,23 +391,27 @@ export function IncidentsPage() {
                             >
                               <BrainCircuit className="h-3.5 w-3.5" /> Investigate
                             </button>
-                            <button
-                              type="button"
-                              onClick={() => openEdit(inc)}
-                              className="w-full flex items-center gap-2 rounded-[6px] px-2.5 py-1.5 text-xs text-[#182824] hover:bg-[#F6F8F7] cursor-pointer"
-                            >
-                              <Edit3 className="h-3.5 w-3.5" /> Edit Incident
-                            </button>
-                            <button
-                              type="button"
-                              onClick={() => {
-                                setOpenMenuId(null)
-                                setDeletingIncident(inc)
-                              }}
-                              className="w-full flex items-center gap-2 rounded-[6px] px-2.5 py-1.5 text-xs text-[#B91C1C] hover:bg-[#FEF2F2] cursor-pointer"
-                            >
-                              <Trash2 className="h-3.5 w-3.5" /> Delete
-                            </button>
+                            {canOperate && (
+                              <button
+                                type="button"
+                                onClick={() => openEdit(inc)}
+                                className="w-full flex items-center gap-2 rounded-[6px] px-2.5 py-1.5 text-xs text-[#182824] hover:bg-[#F6F8F7] cursor-pointer"
+                              >
+                                <Edit3 className="h-3.5 w-3.5" /> Edit Incident
+                              </button>
+                            )}
+                            {isAdmin && (
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  setOpenMenuId(null)
+                                  setDeletingIncident(inc)
+                                }}
+                                className="w-full flex items-center gap-2 rounded-[6px] px-2.5 py-1.5 text-xs text-[#B91C1C] hover:bg-[#FEF2F2] cursor-pointer"
+                              >
+                                <Trash2 className="h-3.5 w-3.5" /> Delete
+                              </button>
+                            )}
                           </div>
                         )}
                       </div>
@@ -446,12 +452,13 @@ export function IncidentsPage() {
                     <Button size="sm" asChild>
                       <Link to={`/app/investigate/${inc.id}`}>Investigate</Link>
                     </Button>
-                    <Button size="sm" variant="outline" onClick={() => openEdit(inc)}>
+                    <Button size="sm" variant="outline" disabled={!canOperate} onClick={() => openEdit(inc)}>
                       Edit
                     </Button>
                     <Button
                       size="sm"
                       variant="ghost"
+                      disabled={!isAdmin}
                       onClick={() => setDeletingIncident(inc)}
                       aria-label={`Delete ${inc.id}`}
                     >
