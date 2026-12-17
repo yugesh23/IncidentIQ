@@ -41,6 +41,16 @@ Built for **Hack With Hyderabad 4.0**
 
 ---
 
+## Contributors
+
+**Team:** Null Theory
+
+1. **HARI SAI YUGESH**
+2. [**SURAVARAPU RAVI KIRAN** (@suravarapuravikiran-lab)](https://github.com/suravarapuravikiran-lab)
+3. **BODDUPALLI VIGNESH**
+
+---
+
 ## Project Overview
 
 IncidentIQ is a memory-powered AI incident response platform built for SRE, DevOps, and IT operations teams (developed for Hack With Hyderabad 4.0).
@@ -68,6 +78,7 @@ Unlike conventional AI assistants that investigate incidents using only current 
 
 ## Table of Contents
 
+- [Contributors](#contributors)
 - [Project Overview](#project-overview)
 - [Problem Statement](#problem-statement)
 - [Proposed Solution](#proposed-solution)
